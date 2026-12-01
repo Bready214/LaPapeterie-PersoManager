@@ -7,7 +7,7 @@ Creation et personnalisation du personnage (taille, carrure, tete, couleur, nom 
 | Minecraft | 1.20.1 |
 | Loader | Forge 47.x |
 | Version | 1.0.0 |
-| Auteurs | chopa |
+| Auteurs | Bready |
 
 ## Installation
 

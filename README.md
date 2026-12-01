@@ -1,34 +1,105 @@
-# LaPapeterie - Gestionnaire de Personnage
+<div align="center">
 
-Creation et personnalisation du personnage (taille, carrure, tete, couleur, nom RP), modifiable seulement avec l autorisation d un admin.
+# 🧍 La Papeterie — PersoManager
 
-| | |
-|---|---|
-| Minecraft | 1.20.1 |
-| Loader | Forge 47.x |
-| Version | 1.1.0 |
-| Auteurs | Bready |
+**Créez votre identité de jeu et personnalisez l’apparence de votre personnage : nom RP, taille, carrure, tête et couleur de peau.**
 
-## Installation
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
+![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
-1. Installer Minecraft Forge 1.20.1 (47.x).
-2. Télécharger `persomanager-1.1.0.jar` depuis la page [Releases](../../releases/latest).
-3. Placer le jar dans le dossier `mods/` du client et du serveur.
+</div>
 
+---
 
-## Compiler depuis les sources
+## Sommaire
 
-```
+- [Fonctionnalités](#-fonctionnalités)
+- [Installation](#-installation)
+- [Créer son personnage](#-créer-son-personnage)
+- [Commandes](#-commandes)
+- [Données et compatibilité](#-données-et-compatibilité)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+
+## ✨ Fonctionnalités
+
+- Création du personnage avec aperçu visuel pendant la personnalisation.
+- Choix du prénom et du nom RP.
+- Personnalisation des proportions : taille, carrure et taille de la tête.
+- Réglage de la couleur de peau.
+- Informations de création supplémentaires : date et lieu de naissance, sexe (M, F ou X).
+- Nom RP affiché en jeu et dans la liste des joueurs, accompagné du pseudo Minecraft.
+- Modifications après la création contrôlées par les administrateurs.
+- Avec MinePhone installé, intégration facultative de la carte d’identité et de la boîte mail.
+
+## 📦 Installation
+
+1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
+2. Téléchargez [`persomanager-1.1.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+3. Placez le JAR dans `mods/` sur le serveur et les clients.
+4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
+
+Aucun autre mod n’est requis pour la personnalisation de base.
+
+## 🎮 Créer son personnage
+
+1. Lors de votre première connexion, l’éditeur de personnage s’ouvre si aucune identité n’a encore été créée.
+2. Choisissez votre apparence et votre nom RP; renseignez les autres champs affichés à la création.
+3. Validez pour enregistrer le personnage. Les données sont conservées dans le monde et synchronisées par le serveur.
+4. Après la création, demandez à un administrateur l’autorisation de modifier votre personnage.
+
+Les champs d’état civil sont définis à la création; ils ne font pas partie de l’édition ordinaire du personnage.
+
+## 💬 Commandes
+
+| Commande | Permission | Effet |
+|---|---:|---|
+| `/perso` | Joueur autorisé | Ouvre l’éditeur du personnage. |
+| `/perso autoriser <joueur>` | 2 | Autorise un joueur à modifier son personnage. |
+| `/perso retirer <joueur>` | 2 | Retire cette autorisation. |
+| `/perso ouvrir <joueur>` | 2 | Autorise le joueur et lui ouvre directement l’éditeur. |
+| `/perso reset <joueur>` | 2 | Réinitialise le personnage et démarre le processus de création. |
+| `/perso voir <joueur>` | 2 | Affiche un résumé des données et de l’état du personnage. |
+
+L’autorisation de modification est consommée à l’enregistrement. L’administrateur doit la réaccorder pour une modification ultérieure.
+
+## 💾 Données et compatibilité
+
+- Les données sont enregistrées dans les données persistantes du joueur, sous la clé `persomanager`.
+- Le serveur valide et synchronise les changements; les dimensions affectent notamment la taille de la hitbox et la hauteur des yeux.
+- Les valeurs sont limitées par le mod : taille 70–130 %, carrure 80–125 %, tête 80–130 %.
+- MinePhone est optionnel; sans lui, la création et la personnalisation du personnage restent disponibles.
+- Aucune configuration Forge séparée ni commande de configuration n’est nécessaire.
+
+## 🛠️ Compiler depuis les sources
+
+Prérequis : **JDK 17**.
+
+```bash
+# Windows
+./gradlew.bat build
+
+# Linux / macOS
 ./gradlew build
 ```
 
-Le jar est produit dans `build/libs/`. Java 17 requis.
+Le JAR est généré dans `build/libs/`.
 
-## Licence
+## 🧩 La suite La Papeterie
 
-All Rights Reserved
+| Mod | Description |
+|---|---|
+| [ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Formes et éléments de construction architecturale. |
+| [CinemaTV](https://github.com/Bready214/LaPapeterie-CinemaTV) | Écrans, médias et équipements de cinéma. |
+| [ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Des citoyens MineColonies avec mémoire et interactions. |
+| [Electricity Age](https://github.com/Bready214/LaPapeterie-Electricity) | Réseaux et machines électriques pour Create. |
+| [FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Routes et marquages routiers. |
+| [Malisis’ Doors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Portage 1.12.2 de portes et mécanismes animés. |
+| [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) | Téléphone, applications et services en jeu. |
 
-## Nouveautés 1.1.0
+## 📄 Licence
 
-- Amélioration de la personnalisation du personnage et de l'interface.
-- Synchronisation des données du personnage gérée côté serveur.
+Tous droits réservés.

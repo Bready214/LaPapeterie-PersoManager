@@ -1,0 +1,176 @@
+package com.persomanager.client;
+
+import com.persomanager.CharacterData;
+import com.persomanager.CharacterStore;
+import com.persomanager.Network;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** Éditeur de personnage : sliders + aperçu 3D qui suit la souris. */
+public class CharacterScreen extends Screen {
+    private static final int[] SKIN_PRESETS = {0xFFFFFF, 0xFFE0C8, 0xE8B894, 0xC68A5C, 0x8D5A3B, 0x5A3825, 0xB5D6FF, 0xB8F0B0};
+
+    private final CharacterData data;
+    private final boolean firstTime;
+    private EditBox firstName, lastName;
+    private ValueSlider red, green, blue;
+
+    public CharacterScreen(CharacterData current, boolean firstTime) {
+        super(Component.literal(firstTime ? "Création de ton personnage" : "Modifier ton personnage"));
+        this.data = current.copy();
+        this.firstTime = firstTime;
+    }
+
+    @Override
+    protected void init() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            CharacterStore.previewOwner = mc.player.getUUID();
+            CharacterStore.preview = data;
+        }
+        int x = width / 2 - 170, y = 40, w = 180;
+
+        firstName = new EditBox(font, x, y, 87, 18, Component.literal("Prénom"));
+        firstName.setMaxLength(16);
+        firstName.setHint(Component.literal("Prénom"));
+        firstName.setValue(data.firstName);
+        firstName.setResponder(s -> data.firstName = s);
+        addRenderableWidget(firstName);
+        lastName = new EditBox(font, x + 93, y, 87, 18, Component.literal("Nom"));
+        lastName.setMaxLength(16);
+        lastName.setHint(Component.literal("Nom"));
+        lastName.setValue(data.lastName);
+        lastName.setResponder(s -> data.lastName = s);
+        addRenderableWidget(lastName);
+        y += 26;
+
+        addRenderableWidget(new ValueSlider(x, y, w, "Taille", CharacterData.MIN_HEIGHT, CharacterData.MAX_HEIGHT, data.height,
+                v -> data.height = v, v -> Math.round(v * 100) + "%  (" + String.format("%.2f", 1.8f * v) + " m)"));
+        y += 24;
+        addRenderableWidget(new ValueSlider(x, y, w, "Carrure", CharacterData.MIN_WIDTH, CharacterData.MAX_WIDTH, data.width,
+                v -> data.width = v, v -> Math.round(v * 100) + "%"));
+        y += 24;
+        addRenderableWidget(new ValueSlider(x, y, w, "Tête", CharacterData.MIN_HEAD, CharacterData.MAX_HEAD, data.head,
+                v -> data.head = v, v -> Math.round(v * 100) + "%"));
+        y += 30;
+
+        red = addRenderableWidget(new ValueSlider(x, y, w, "Rouge", 0, 255, (data.skinColor >> 16) & 255, v -> setChannel(16, v), v -> String.valueOf(Math.round(v))));
+        y += 24;
+        green = addRenderableWidget(new ValueSlider(x, y, w, "Vert", 0, 255, (data.skinColor >> 8) & 255, v -> setChannel(8, v), v -> String.valueOf(Math.round(v))));
+        y += 24;
+        blue = addRenderableWidget(new ValueSlider(x, y, w, "Bleu", 0, 255, data.skinColor & 255, v -> setChannel(0, v), v -> String.valueOf(Math.round(v))));
+        y += 24;
+
+        int pw = w / SKIN_PRESETS.length;
+        for (int i = 0; i < SKIN_PRESETS.length; i++) {
+            int c = SKIN_PRESETS[i];
+            addRenderableWidget(Button.builder(Component.empty(), b -> setColor(c)).bounds(x + i * pw, y, pw - 2, 14).build());
+        }
+        presetY = y;
+        y += 26;
+
+        addRenderableWidget(Button.builder(Component.literal("Valider"), b -> save()).bounds(x, y, 88, 20).build());
+        if (firstTime) {
+            addRenderableWidget(Button.builder(Component.literal("Par défaut"), b -> resetDefaults()).bounds(x + 92, y, 88, 20).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.literal("Annuler"), b -> onClose()).bounds(x + 92, y, 88, 20).build());
+        }
+    }
+
+    private int presetY;
+
+    private void setChannel(int shift, float v) {
+        data.skinColor = (data.skinColor & ~(255 << shift)) | (Math.round(v) << shift);
+    }
+
+    private void setColor(int c) {
+        data.skinColor = c;
+        red.set((c >> 16) & 255);
+        green.set((c >> 8) & 255);
+        blue.set(c & 255);
+    }
+
+    private void resetDefaults() {
+        data.height = 1f; data.width = 1f; data.head = 1f;
+        rebuildWidgets();
+        setColor(0xFFFFFF);
+    }
+
+    private void save() {
+        data.clamp();
+        Network.CHANNEL.sendToServer(new Network.SaveCharacter(data));
+        clearPreview();
+        Minecraft.getInstance().setScreen(null);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        renderBackground(g);
+        g.drawCenteredString(font, title, width / 2, 14, 0xFFFFFF);
+        int x = width / 2 - 170;
+        super.render(g, mouseX, mouseY, partial);
+
+        int pw = 180 / SKIN_PRESETS.length;
+        for (int i = 0; i < SKIN_PRESETS.length; i++)
+            g.fill(x + i * pw + 2, presetY + 2, x + i * pw + pw - 4, presetY + 12, 0xFF000000 | SKIN_PRESETS[i]);
+
+        // Aperçu
+        int px = width / 2 + 90, py = height / 2 + 80;
+        g.fill(px - 70, 34, px + 70, py + 20, 0x66000000);
+        g.fill(px + 40, 38, px + 64, 50, 0xFF000000 | data.skinColor);
+        String name = data.rpName().isEmpty() ? (minecraft.player != null ? minecraft.player.getGameProfile().getName() : "") : data.rpName();
+        g.drawCenteredString(font, name, px, 40, 0xFFFFAA);
+        if (minecraft.player != null)
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, px, py, 55, px - mouseX, py - 90 - mouseY, minecraft.player);
+        if (firstTime)
+            g.drawCenteredString(font, "Une fois validé, seul un admin pourra t'autoriser à modifier.", width / 2, height - 14, 0xAAAAAA);
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() { return !firstTime; }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void removed() { clearPreview(); }
+
+    private static void clearPreview() {
+        CharacterStore.preview = null;
+        CharacterStore.previewOwner = null;
+    }
+
+    /** Slider à valeur réelle. */
+    private static class ValueSlider extends AbstractSliderButton {
+        private final String label;
+        private final float min, max;
+        private final Consumer<Float> onChange;
+        private final Function<Float, String> fmt;
+
+        ValueSlider(int x, int y, int w, String label, float min, float max, float value, Consumer<Float> onChange, Function<Float, String> fmt) {
+            super(x, y, w, 20, Component.empty(), (Mth.clamp(value, min, max) - min) / (max - min));
+            this.label = label; this.min = min; this.max = max; this.onChange = onChange; this.fmt = fmt;
+            updateMessage();
+        }
+
+        float real() { return min + (float) value * (max - min); }
+
+        void set(float v) {
+            value = (Mth.clamp(v, min, max) - min) / (max - min);
+            updateMessage();
+        }
+
+        @Override protected void updateMessage() { setMessage(Component.literal(label + " : " + fmt.apply(real()))); }
+        @Override protected void applyValue() { onChange.accept(real()); }
+    }
+}

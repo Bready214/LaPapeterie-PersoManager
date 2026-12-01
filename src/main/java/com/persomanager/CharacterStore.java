@@ -1,0 +1,38 @@
+package com.persomanager;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Serveur : stockage dans les données persistantes du joueur (survit à la mort). Client : cache reçu du serveur. */
+public final class CharacterStore {
+    private static final String KEY = "persomanager";
+    private static final Map<UUID, CharacterData> CLIENT = new ConcurrentHashMap<>();
+    /** Aperçu en cours dans l'éditeur (client, joueur local uniquement). */
+    public static volatile CharacterData preview;
+    public static volatile UUID previewOwner;
+
+    private CharacterStore() {}
+
+    public static CharacterData get(Player p) {
+        if (p.level() != null && p.level().isClientSide) {
+            if (preview != null && p.getUUID().equals(previewOwner)) return preview;
+            return CLIENT.get(p.getUUID());
+        }
+        CompoundTag persisted = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        return CharacterData.load(persisted.getCompound(KEY));
+    }
+
+    public static void save(Player p, CharacterData d) {
+        CompoundTag root = p.getPersistentData();
+        CompoundTag persisted = root.getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.put(KEY, d.save());
+        root.put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    public static void putClient(UUID id, CharacterData d) { CLIENT.put(id, d); }
+    public static void clearClient() { CLIENT.clear(); preview = null; previewOwner = null; }
+}

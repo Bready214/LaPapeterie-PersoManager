@@ -22,7 +22,13 @@ public class CharacterScreen extends Screen {
 
     private final CharacterData data;
     private final boolean firstTime;
-    private EditBox firstName, lastName;
+    private EditBox firstName, lastName, birth, place, pass, pass2;
+    /** Page 2 (état civil + boîte mail), seulement à la création. */
+    private boolean civil;
+    private String error = "";
+    private static boolean phone() {
+        return net.minecraftforge.fml.ModList.get().isLoaded("minephone");
+    }
     private ValueSlider red, green, blue;
 
     public CharacterScreen(CharacterData current, boolean firstTime) {
@@ -39,6 +45,10 @@ public class CharacterScreen extends Screen {
             CharacterStore.preview = data;
         }
         int x = width / 2 - 170, y = 40, w = 180;
+        if (civil) {
+            initCivil(x, y);
+            return;
+        }
 
         firstName = new EditBox(font, x, y, 87, 18, Component.literal("Prénom"));
         firstName.setMaxLength(16);
@@ -79,7 +89,16 @@ public class CharacterScreen extends Screen {
         presetY = y;
         y += 26;
 
-        addRenderableWidget(Button.builder(Component.literal("Valider"), b -> save()).bounds(x, y, 88, 20).build());
+        if (firstTime) addRenderableWidget(Button.builder(Component.literal("Suivant ›"), b -> {
+            if (data.firstName.isBlank() || data.lastName.isBlank()) {
+                error = "Prénom et nom obligatoires";
+                return;
+            }
+            error = "";
+            civil = true;
+            rebuildWidgets();
+        }).bounds(x, y, 88, 20).build());
+        else addRenderableWidget(Button.builder(Component.literal("Valider"), b -> save()).bounds(x, y, 88, 20).build());
         if (firstTime) {
             addRenderableWidget(Button.builder(Component.literal("Par défaut"), b -> resetDefaults()).bounds(x + 92, y, 88, 20).build());
         } else {
@@ -88,6 +107,61 @@ public class CharacterScreen extends Screen {
     }
 
     private int presetY;
+
+    /** État civil (carte d'identité) et mot de passe de la boîte mail. */
+    private void initCivil(int x, int y) {
+        birth = new EditBox(font, x, y + 12, 180, 18, Component.literal("Naissance"));
+        birth.setMaxLength(10);
+        birth.setHint(Component.literal("JJ/MM/AAAA"));
+        birth.setValue(data.birth);
+        birth.setResponder(s -> data.birth = s);
+        addRenderableWidget(birth);
+        place = new EditBox(font, x, y + 46, 180, 18, Component.literal("Lieu"));
+        place.setMaxLength(16);
+        place.setHint(Component.literal("Ville de naissance"));
+        place.setValue(data.place);
+        place.setResponder(s -> data.place = s);
+        addRenderableWidget(place);
+        String[] sx = {"M", "F", "X"};
+        for (int i = 0; i < 3; i++) {
+            String v = sx[i];
+            addRenderableWidget(Button.builder(Component.literal((v.equals(data.sex) ? "§e" : "") + v), b -> {
+                data.sex = v;
+                rebuildWidgets();
+            }).bounds(x + i * 62, y + 80, 56, 18).build());
+        }
+        int ny = y + 112;
+        if (phone()) {
+            pass = new EditBox(font, x, ny + 12, 180, 18, Component.literal("Mot de passe"));
+            pass.setMaxLength(30);
+            pass.setHint(Component.literal("Mot de passe (4 min.)"));
+            pass.setFormatter((s, i) -> net.minecraft.util.FormattedCharSequence.forward("•".repeat(s.length()), net.minecraft.network.chat.Style.EMPTY));
+            pass.setValue(data.mailPass);
+            pass.setResponder(s -> data.mailPass = s);
+            addRenderableWidget(pass);
+            pass2 = new EditBox(font, x, ny + 34, 180, 18, Component.literal("Confirmation"));
+            pass2.setMaxLength(30);
+            pass2.setHint(Component.literal("Confirmer le mot de passe"));
+            pass2.setFormatter((s, i) -> net.minecraft.util.FormattedCharSequence.forward("•".repeat(s.length()), net.minecraft.network.chat.Style.EMPTY));
+            addRenderableWidget(pass2);
+            ny += 60;
+        }
+        addRenderableWidget(Button.builder(Component.literal("‹ Retour"), b -> {
+            civil = false;
+            rebuildWidgets();
+        }).bounds(x, ny + 10, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Valider"), b -> {
+            if (!data.birth.matches("\\d{2}/\\d{2}/\\d{4}")) error = "Date de naissance : JJ/MM/AAAA";
+            else if (data.place.isBlank()) error = "Lieu de naissance obligatoire";
+            else if (data.sex.isEmpty()) error = "Choisis M, F ou X";
+            else if (phone() && data.mailPass.length() < 4) error = "Mot de passe mail : 4 caractères minimum";
+            else if (phone() && !data.mailPass.equals(pass2.getValue())) error = "Les mots de passe ne correspondent pas";
+            else {
+                error = "";
+                save();
+            }
+        }).bounds(x + 92, ny + 10, 88, 20).build());
+    }
 
     private void setChannel(int shift, float v) {
         data.skinColor = (data.skinColor & ~(255 << shift)) | (Math.round(v) << shift);
@@ -120,9 +194,20 @@ public class CharacterScreen extends Screen {
         int x = width / 2 - 170;
         super.render(g, mouseX, mouseY, partial);
 
-        int pw = 180 / SKIN_PRESETS.length;
-        for (int i = 0; i < SKIN_PRESETS.length; i++)
-            g.fill(x + i * pw + 2, presetY + 2, x + i * pw + pw - 4, presetY + 12, 0xFF000000 | SKIN_PRESETS[i]);
+        if (civil) {
+            g.drawString(font, "Date de naissance", x, 40, 0xFFFFFF);
+            g.drawString(font, "Lieu de naissance", x, 74, 0xFFFFFF);
+            g.drawString(font, "Sexe", x, 108, 0xFFFFFF);
+            if (phone()) {
+                g.drawString(font, "Boîte mail : " + mailPreview(), x, 152, 0xFFFFAA);
+                g.drawString(font, "Ta carte d'identité sera remise à la validation.", x, 140, 0xAAAAAA);
+            }
+        } else {
+            int pw = 180 / SKIN_PRESETS.length;
+            for (int i = 0; i < SKIN_PRESETS.length; i++)
+                g.fill(x + i * pw + 2, presetY + 2, x + i * pw + pw - 4, presetY + 12, 0xFF000000 | SKIN_PRESETS[i]);
+        }
+        if (!error.isEmpty()) g.drawCenteredString(font, error, width / 2, height - 28, 0xFF5555);
 
         // Aperçu
         int px = width / 2 + 90, py = height / 2 + 80;
@@ -134,6 +219,14 @@ public class CharacterScreen extends Screen {
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, px, py, 55, px - mouseX, py - 90 - mouseY, minecraft.player);
         if (firstTime)
             g.drawCenteredString(font, "Une fois validé, seul un admin pourra t'autoriser à modifier.", width / 2, height - 14, 0xAAAAAA);
+    }
+
+    private String mailPreview() {
+        String f = java.text.Normalizer.normalize(data.firstName.toLowerCase().trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("[^a-z0-9]+", "-");
+        String l = java.text.Normalizer.normalize(data.lastName.toLowerCase().trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("[^a-z0-9]+", "-");
+        return f + "." + l + "@minemail.fr";
     }
 
     @Override

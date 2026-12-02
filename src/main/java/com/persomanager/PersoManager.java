@@ -26,6 +26,7 @@ public class PersoManager {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         ServerLogic.refresh(p);
+        ServerLogic.checkRevoked(p);
         if (!CharacterStore.get(p).created) ServerLogic.openEditor(p);
     }
 

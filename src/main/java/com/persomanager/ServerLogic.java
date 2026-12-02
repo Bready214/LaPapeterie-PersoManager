@@ -33,6 +33,43 @@ public final class ServerLogic {
         refresh(p);
         p.sendSystemMessage(Component.literal("Personnage enregistré !").withStyle(ChatFormatting.GREEN));
         if (first) createPapers(p, d, pass);
+        else if (!d.firstName.equals(cur.firstName) || !d.lastName.equals(cur.lastName))
+            renamePapers(p, cur.firstName, cur.lastName, d.firstName, d.lastName);
+    }
+
+    /**
+     * Avec MinePhone : changement de nom → nouvelle adresse mail perso (prenom.nom@…) partout (comptes MineChats,
+     * MineGram, messages…), carte d'identité refaite au nouveau nom.
+     */
+    private static void renamePapers(ServerPlayer p, String oldFirst, String oldLast, String first, String last) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("minephone") || first.isEmpty() || last.isEmpty()) return;
+        try {
+            Object email = Class.forName("com.minephone.server.People").getMethod("rename", ServerPlayer.class,
+                    String.class, String.class, String.class, String.class).invoke(null, p, oldFirst, oldLast, first, last);
+            if (email != null && !email.toString().isEmpty())
+                p.sendSystemMessage(Component.literal("Nouvelle adresse mail : " + email).withStyle(ChatFormatting.AQUA));
+        } catch (Exception e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Changement de nom MinePhone impossible : {}", e.toString());
+        }
+    }
+
+    /** Identité révoquée (MinePhone) : le personnage est effacé, le joueur doit en créer un nouveau. */
+    public static void resetCharacter(ServerPlayer p) {
+        CharacterStore.save(p, new CharacterData());
+        refresh(p);
+        p.sendSystemMessage(Component.literal("Ton identité a été révoquée : crée un nouveau personnage.").withStyle(ChatFormatting.RED));
+        openEditor(p);
+    }
+
+    /** À la connexion : révocation faite pendant l'absence du joueur. */
+    public static void checkRevoked(ServerPlayer p) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("minephone")) return;
+        try {
+            Object r = Class.forName("com.minephone.server.People").getMethod("consumePendingReset", ServerPlayer.class).invoke(null, p);
+            if (Boolean.TRUE.equals(r)) resetCharacter(p);
+        } catch (Exception ignored) {
+            // MinePhone trop ancien
+        }
     }
 
     /** Avec MinePhone : boîte mail particulière + carte d'identité (Info.gouv / ANTS + carte physique). */

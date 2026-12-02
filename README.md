@@ -36,6 +36,8 @@
 - Nom RP affiché en jeu et dans la liste des joueurs, accompagné du pseudo Minecraft.
 - Modifications après la création contrôlées par les administrateurs.
 - Avec MinePhone installé, intégration facultative de la carte d’identité et de la boîte mail.
+- Avec MinePhone, un changement de prénom ou de nom change aussi l’adresse mail personnelle (prenom.nom@minemail.fr) partout : comptes MineChats et MineGram, messages, carte d’identité refaite au nouveau nom. Les mots de passe ne changent pas.
+- Avec MinePhone, une identité révoquée efface le personnage : le joueur en crée un nouveau (tout de suite s’il est connecté, sinon à sa prochaine connexion).
 
 ## 📦 Installation
 

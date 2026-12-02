@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.1.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.2.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -29,6 +29,8 @@
 - Création du personnage avec aperçu visuel pendant la personnalisation.
 - Choix du prénom et du nom RP.
 - Personnalisation des proportions : taille, carrure et taille de la tête.
+- Hitbox à la taille du personnage : un personnage de moins de 1,5 bloc passe debout sous un plafond de 1,5 bloc ; les personnages de 85 % ou moins passent accroupis sous un bloc.
+- Plus de passage automatique en position « crawl » sous un plafond bas, quelle que soit la taille.
 - Réglage de la couleur de peau.
 - Informations de création supplémentaires : date et lieu de naissance, sexe (M, F ou X).
 - Nom RP affiché en jeu et dans la liste des joueurs, accompagné du pseudo Minecraft.
@@ -38,7 +40,7 @@
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`persomanager-1.1.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_persomanager-1.2.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/` sur le serveur et les clients.
 4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
 

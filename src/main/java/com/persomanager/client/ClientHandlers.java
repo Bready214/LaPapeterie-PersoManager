@@ -14,16 +14,6 @@ public final class ClientHandlers {
         Minecraft.getInstance().setScreen(new CharacterScreen(data, firstTime));
     }
 
-    private static final java.lang.reflect.Field CROUCHING =
-            net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.player.LocalPlayer.class, "f_108601_");
-
-    /** LocalPlayer.isCrouching() lit son propre drapeau "crouching" (calculé avec la hitbox vanilla) : on le force. */
-    public static void forceLocalCrouch(Player p) {
-        if (p instanceof net.minecraft.client.player.LocalPlayer lp) {
-            try { CROUCHING.setBoolean(lp, true); } catch (IllegalAccessException ignored) {}
-        }
-    }
-
     public static void sync(UUID id, CharacterData data) {
         CharacterStore.putClient(id, data);
         Minecraft mc = Minecraft.getInstance();

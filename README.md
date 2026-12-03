@@ -18,11 +18,12 @@
 
 - [Fonctionnalités](#-fonctionnalités)
 - [Installation](#-installation)
-- [Créer son personnage](#-créer-son-personnage)
-- [Commandes](#-commandes)
+- [Prise en main](#-prise-en-main)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [Données et compatibilité](#-données-et-compatibilité)
 - [Compiler depuis les sources](#-compiler-depuis-les-sources)
 - [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -48,7 +49,7 @@
 
 Aucun autre mod n’est requis pour la personnalisation de base.
 
-## 🎮 Créer son personnage
+## 🎮 Prise en main
 
 1. Lors de votre première connexion, l’éditeur de personnage s’ouvre si aucune identité n’a encore été créée.
 2. Choisissez votre apparence et votre nom RP; renseignez les autres champs affichés à la création.
@@ -57,7 +58,7 @@ Aucun autre mod n’est requis pour la personnalisation de base.
 
 Les champs d’état civil sont définis à la création; ils ne font pas partie de l’édition ordinaire du personnage.
 
-## 💬 Commandes
+## 💬 Commandes et configuration
 
 | Commande | Permission | Effet |
 |---|---:|---|
@@ -69,6 +70,8 @@ Les champs d’état civil sont définis à la création; ils ne font pas partie
 | `/perso voir <joueur>` | 2 | Affiche un résumé des données et de l’état du personnage. |
 
 L’autorisation de modification est consommée à l’enregistrement. L’administrateur doit la réaccorder pour une modification ultérieure.
+
+Aucun fichier de configuration : les droits de modification se gèrent avec les commandes ci-dessus.
 
 ## 💾 Données et compatibilité
 
@@ -92,7 +95,7 @@ Prérequis : **JDK 17**.
 
 Le JAR est généré dans `build/libs/`.
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -114,6 +117,8 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 📄 Licence
+## 📄 Crédits et licence
+
+Mod développé par **Bready** pour la suite La Papeterie.
 
 Tous droits réservés.

@@ -140,10 +140,13 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 Clothes.Extra x = defs.get(i);
                 ModelPart holder = parts.get(i)[0];
                 ModelPart src = partOf(parent, x.part());
-                holder.copyFrom(src);
-                if (src == parent.head) copyScale(parent.head, holder);
+                // repère du membre appliqué à part, pose neutre : Smooth Player Animations prendrait sinon le volume pour une armure
+                ps.pushPose();
+                src.translateAndRotate(ps);
+                holder.resetPose();
                 int c = x.color();
                 holder.render(ps, fv, light, overlay, ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
+                ps.popPose();
             }
         }
     }

@@ -53,7 +53,34 @@ const NEW = [
     ['veste_survet_volta_rouge', 'veste_survet_volta', 'A8262B', 'Veste de survêtement Volta rouge', '', 'Volta'],
     ['baskets_volta_noires', 'baskets_volta', '1E1E22', 'Baskets Volta noires', '', 'Volta'],
     ['sweat_rivage', 'sweat_gris', 'D9CBB0', 'Sweat Rivage sable', '', 'Rivage', '3E6A8A'],
+    ['tshirt_rivage', 'tshirt_blanc', null, 'T-shirt Rivage', '', 'Rivage', '3E6A8A'],
+    ['jogging_volta_noir', 'jogging_noir', null, 'Jogging Volta noir', '', 'Volta', 'F2C200'],
+    ['casquette_felin', 'casquette_noire', null, 'Casquette Félin', '', 'Félin', 'F2F2F2'],
+    ['bonnet_nordik_marine', 'bonnet_gris', '1E2A44', 'Bonnet Nordik', '', 'Nordik', 'E8E8E8'],
+    ['sweat_lezard', 'sweat_gris', '2E4A3A', 'Sweat Le Lézard vert', '', 'Le Lézard', 'F2F2F2'],
+    // tenue tournesol : robe jaune vif, cœur brun
+    ['robe_tournesol', 'robe_rouge', 'F2C21B', 'Robe tournesol', 'F', '', '5A3A1A'],
+    ['bob_tournesol', 'bonnet_gris', 'F2C21B', 'Bonnet tournesol', '', '', '5A3A1A'],
+    // crop tops : haut coupé au-dessus du nombril (8e champ : crop)
+    ['crop_top_blanc', 'tshirt_blanc', null, 'Crop top blanc', 'F', '', '', true],
+    ['crop_top_noir', 'tshirt_noir', null, 'Crop top noir', 'F', '', '', true],
+    ['crop_top_rose', 'tshirt_blanc', 'E89AB8', 'Crop top rose', 'F', '', '', true],
+    ['crop_top_tournesol', 'tshirt_blanc', 'F2C21B', 'Crop top tournesol', 'F', '', '', true],
+    ['crop_top_volta', 'tshirt_noir', null, 'Crop top Volta', 'F', 'Volta', 'F2C200', true],
 ];
+
+/** Haut coupé : on vide le bas du torse (couche de base y 20-32, veste y 36-48) et des volumes qui y pendent. */
+function crop(img) {
+    const k = img.w / 64;
+    for (let y = 0; y < img.h; y++) for (let x = 16 * k; x < 40 * k; x++) {
+        const v = y / k;
+        if (v >= 26.5 && v < 32 || v >= 42.5 && v < 48) img.px[(y * img.w + x) * 4 + 3] = 0;
+    }
+    return img;
+}
+
+const DYES = {white: [240, 240, 240], light_gray: [157, 157, 151], gray: [71, 79, 82], black: [29, 29, 33], brown: [131, 84, 50], red: [176, 46, 38], orange: [249, 128, 29], yellow: [254, 216, 61], lime: [128, 199, 31], green: [94, 124, 22], cyan: [22, 156, 156], light_blue: [58, 179, 218], blue: [60, 68, 170], purple: [137, 50, 184], magenta: [199, 78, 189], pink: [243, 139, 170]};
+const dye = c => Object.entries(DYES).sort((a, b) => Math.hypot(...a[1].map((v, i) => v - c[i])) - Math.hypot(...b[1].map((v, i) => v - c[i])))[0][0];
 
 /** Couleur dominante (opaque) d'une texture. */
 function mainColor(img) {
@@ -86,14 +113,17 @@ function addOutfits() {
     const jsonFile = path.join(RES, 'persomanager_clothes.json');
     const cat = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
     const langs = ['fr_fr', 'en_us'].map(l => [l, JSON.parse(fs.readFileSync(path.join(A, 'lang', l + '.json'), 'utf8'))]);
-    for (const [id, base, col, name, gender, brand, logo] of NEW) {
+    const tags = {}, tagFile = s => path.join(RES, 'data/curios/tags/items/clothing_' + s.toLowerCase() + '.json');
+    for (const [id, base, col, name, gender, brand, logo, cropped] of NEW) {
         const src = cat.find(o => o.id === base);
         const from = mainColor(L.readPng(path.join(A, 'textures/clothing', base + '.png'))), to = col ? hex(col) : from.map(Math.round);
         for (const suf of ['', '_slim']) {
             const f = path.join(A, 'textures/clothing', base + suf + '.png');
             if (!fs.existsSync(f)) continue;
             const r = col ? recolor(L.readPng(f), from, to) : L.readPng(f);
-            if (logo) for (const [x, y] of RC.logoPixels(brand, RC.whereOf(src.slot))) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); }
+            if (logo && brand) for (const [x, y] of RC.logoPixels(brand, RC.whereOf(src.slot))) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); }
+            if (logo && !brand) for (let y = 23; y < 26; y++) for (let x = 23; x < 25; x++) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); } // cœur du tournesol
+            if (cropped) crop(r);
             L.writePng(path.join(A, 'textures/clothing', id + suf + '.png'), r.w, r.h, r.px);
         }
         const icon = recolor(L.readPng(path.join(A, 'textures/item', base + '.png')), mainColor(L.readPng(path.join(A, 'textures/item', base + '.png'))), to);
@@ -102,14 +132,24 @@ function addOutfits() {
         const e = {id, slot: src.slot, name};
         if (gender || src.gender) e.gender = gender || src.gender;
         if (brand || src.brand) e.brand = brand || src.brand;
-        if (src.extras) e.extras = src.extras.map(x => {
+        if (src.extras && !cropped) e.extras = src.extras.map(x => {
             const xc = hex(x.color), d = Math.hypot(...xc.map((v, i) => v - from[i]));
             return {...x, color: d < 70 ? toHex(to.map((v, i) => v * Math.max(1, lum(...xc)) / Math.max(8, lum(...from)))) : x.color};
         });
         const i = cat.findIndex(o => o.id === id);
         if (i >= 0) cat[i] = e; else cat.push(e);
         for (const [, l] of langs) l['item.persomanager.' + id] = name;
+        // portable (emplacement Curios) et fabricable : même recette que le modèle
+        const t = tags[src.slot] ??= JSON.parse(fs.readFileSync(tagFile(src.slot), 'utf8'));
+        if (!t.values.includes('persomanager:' + id)) t.values.push('persomanager:' + id);
+        const rf = path.join(RES, 'data/persomanager/recipes', base + '.json');
+        // sans conflit avec le modèle : le modèle + teinture de la couleur (+ cisailles pour un crop top, poudre lumineuse pour une marque)
+        const ing = [{item: 'persomanager:' + base}, {item: 'minecraft:' + dye(col ? hex(col) : to) + '_dye'}];
+        if (cropped) ing.push({item: 'minecraft:shears'});
+        if (brand) ing.push({item: 'minecraft:glowstone_dust'});
+        fs.writeFileSync(path.join(RES, 'data/persomanager/recipes', id + '.json'), JSON.stringify({type: 'minecraft:crafting_shapeless', category: 'misc', ingredients: ing, result: {item: 'persomanager:' + id, count: 1}}, null, 2));
     }
+    for (const [s, t] of Object.entries(tags)) fs.writeFileSync(tagFile(s), JSON.stringify(t, null, 2));
     fs.writeFileSync(jsonFile, JSON.stringify(cat));
     for (const [l, o] of langs) fs.writeFileSync(path.join(A, 'lang', l + '.json'), JSON.stringify(o, null, 2) + '\n');
 }

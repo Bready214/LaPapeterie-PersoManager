@@ -318,13 +318,17 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         int c = color < 0 ? 0x3B2A20 : color;
         float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX));
+        // repère de la tête appliqué une fois (comme les calques de visage de Smooth Player Animations) ; les mèches gardent
+        // une pose neutre, sinon SPA les prend pour un casque et les redéforme à sa façon
+        ps.pushPose();
+        head.translateAndRotate(ps);
         for (Piece pc : STYLES.get(style)) {
             if (pc.yTop < cut) continue;
             ModelPart part = pc.part;
-            part.copyFrom(head);
-            part.xScale = head.xScale; part.yScale = head.yScale; part.zScale = head.zScale;
+            part.resetPose();
             float k = pc.shade;
             part.render(ps, vc, light, overlay, Math.min(1, r * k), Math.min(1, g * k), Math.min(1, b * k), 1f);
         }
+        ps.popPose();
     }
 }

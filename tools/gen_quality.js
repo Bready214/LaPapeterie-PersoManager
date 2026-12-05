@@ -223,22 +223,33 @@ function down(img, size) {
     }
     return out;
 }
+/**
+ * Chaque vêtement est peint en 512 (tools/clothes512.js), puis réduit : 256, 128, 64 (texture de base et niveau Bas), 32.
+ * Couleur principale : celle de la nouvelle tenue, sinon mémorisée dans clothes_main.json (lue une fois sur l'ancien patron 64).
+ */
 function clothingLevels() {
+    const C5 = require('./clothes512');
     const cat = JSON.parse(fs.readFileSync(path.join(RES, 'persomanager_clothes.json'), 'utf8'));
-    fs.rmSync(path.join(Q, 'ultra'), {recursive: true, force: true});
+    for (const lvl of ['ultra', 'very_low_16']) fs.rmSync(path.join(Q, lvl), {recursive: true, force: true});
     const only = process.argv.find(a => a.startsWith('--only='));
-    const dir = path.join(A, 'textures/clothing');
-    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.png') && (!only || f.startsWith(only.slice(7))))) {
-        const id = f.slice(0, -4), img = L.readPng(path.join(dir, f));
-        if (id === '_fabric') continue;
-        const base = id.replace(/_slim$/, ''), e = cat.find(o => o.id === base);
-        if (!e) continue;
-        const real = {w: 512, h: 512, px: RC.render(img, {id: base, slot: e.slot, brand: e.brand, slim: id.endsWith('_slim')})};
-        for (const [lvl, size] of Object.entries(LEVELS)) {
-            const px = size === 64 ? img.px : size === 512 ? real.px : down(real, size);
-            L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), size, size, px);
+    const dir = path.join(A, 'textures/clothing'), mainFile = path.join(__dirname, 'clothes_main.json');
+    const mains = fs.existsSync(mainFile) ? JSON.parse(fs.readFileSync(mainFile, 'utf8')) : {};
+    const news = Object.fromEntries(NEW.map(n => [n[0], n]));
+    const rootOf = id => news[id] ? rootOf(news[id][1]) : id;
+    for (const e of cat) {
+        if (only && !e.id.startsWith(only.slice(7))) continue;
+        if (!mains[e.id]) mains[e.id] = toHex(mainColor(L.readPng(path.join(dir, e.id + '.png'))));
+        const n = news[e.id], main = hex(n && n[2] ? n[2] : mains[e.id]);
+        const logo = n && n[6] ? hex(n[6]) : null;
+        for (const slim of e.slot === 'TOP' ? [false, true] : [false]) {
+            const f = e.id + (slim ? '_slim' : '') + '.png';
+            const real = {w: 512, h: 512, px: C5.render({id: e.id, root: rootOf(e.id), slot: e.slot, brand: e.brand}, main, logo, slim)};
+            const p64 = down(real, 64);
+            L.writePng(path.join(dir, f), 64, 64, p64);
+            for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), size, size, size === 512 ? real.px : size === 64 ? p64 : down(real, size));
         }
     }
+    fs.writeFileSync(mainFile, JSON.stringify(mains, null, 1));
 }
 
 // ------------------------------------------------------------------ cheveux (gris, teintés en jeu)

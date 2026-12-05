@@ -20,7 +20,7 @@ public class MouthLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     public void render(PoseStack ps, MultiBufferSource buffers, int light, T p, float limbSwing,
                        float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
         float open = MouthState.open(p.getUUID());
-        if (open < 0.03f || p.isInvisible() || !getParentModel().head.visible) return;
+        if (open < 0.03f || p.isInvisible() || (!getParentModel().head.visible && !getParentModel().head.skipDraw)) return;
         CharacterData d = CharacterStore.of(p);
         if (d == null || d.headMode != 1) return;
 

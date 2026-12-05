@@ -72,6 +72,17 @@ public final class ClientEvents {
      */
     static float headScale = 1f;
 
+    /** Visibilité d'origine du calque chapeau, cachée avec la tête quand elle est redimensionnée. */
+    static boolean hatShown = true;
+
+    /** Appelé après setModelProperties : tête et chapeau cachés au modèle, HeadLayer les dessine à l'échelle. */
+    public static void hideScaledHead(PlayerModel<?> m) {
+        if (!rendering || !m.head.skipDraw) return;
+        hatShown = m.hat.visible;
+        m.head.visible = false;
+        m.hat.visible = false;
+    }
+
     private static void scaleHead(PlayerModel<?> m, float s) {
         headScale = s;
         boolean own = Math.abs(s - 1f) > 0.001f;

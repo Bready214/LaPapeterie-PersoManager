@@ -244,4 +244,4 @@ function render(img, {id, slot, brand, slim}) {
     return cv.px;
 }
 
-module.exports = {render, LOGO_PIX, logoPixels, whereOf};
+module.exports = {render, LOGO_PIX, logoPixels, whereOf, faces, weave, FOLD, material, drawLogo, LOGO};

@@ -59,7 +59,7 @@ public class CharacterData {
         head = Mth.clamp(head, MIN_HEAD, MAX_HEAD);
         bust = Mth.clamp(bust, 0f, 1f);
         skinColor &= 0xFFFFFF;
-        headMode = Mth.clamp(headMode, 0, 1);
+        headMode = 1; // seulement des visages personnalisés (plus de "tête de mon skin")
         if (hairColor != -1 || headMode == 1) hairColor = hairColor == -1 ? 0x3B2A20 : hairColor & 0xFFFFFF;
         eyeColor &= 0xFFFFFF;
         hairStyle = Mth.clamp(hairStyle, 0, HAIR_STYLES - 1); eyeY = Mth.clamp(eyeY, 0, 8); eyeGap = Mth.clamp(eyeGap, 0, 6); eyeShape = Mth.clamp(eyeShape, 0, EYE_SHAPES - 1); eyeSize = Mth.clamp(eyeSize, 0, 4); nose = Mth.clamp(nose, 0, NOSES - 1); noseY = Mth.clamp(noseY, 0, 6); mouthSize = Mth.clamp(mouthSize, 0, 4);
@@ -70,7 +70,7 @@ public class CharacterData {
         if (!birth.matches("\\d{2}/\\d{2}/\\d{4}")) birth = "";
         if (!sex.equals("M") && !sex.equals("F") && !sex.equals("X")) sex = "";
         if (mailPass.length() > 30) mailPass = mailPass.substring(0, 30);
-        base = Mth.clamp(base, 1, 2); // le skin d'origine n'est plus proposé
+        base = 1; // toujours en sous-vêtements (ni skin d'origine, ni nu)
         for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
             if (!com.persomanager.clothing.Clothes.valid(worn[sl.ordinal()], sl)) worn[sl.ordinal()] = "";
     }

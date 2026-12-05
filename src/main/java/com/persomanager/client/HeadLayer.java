@@ -24,10 +24,13 @@ public class HeadLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         int ov = LivingEntityRenderer.getOverlayCoords(p, 0f);
         for (ModelPart part : new ModelPart[]{m.head, m.hat}) {
             part.xScale = s; part.yScale = s; part.zScale = s;
-            if (!part.visible) continue;
+            if (part == m.hat && !ClientEvents.hatShown) continue;
+            boolean was = part.visible;
+            part.visible = true;
             part.skipDraw = false;
             part.render(ps, vc, light, ov);
             part.skipDraw = true;
+            part.visible = was;
         }
     }
 }

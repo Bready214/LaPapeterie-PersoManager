@@ -308,7 +308,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         if (!hat && !p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()) cut = 0.5f; // casque/armure : toute la tête
 
         M m = getParentModel();
-        if (!m.head.visible) return;
+        if (!m.head.visible && !m.head.skipDraw) return;
         draw(ps, buffers, light, LivingEntityRenderer.getOverlayCoords(p, 0f), m.head, d.hairStyle, d.hairColor, cut);
     }
 

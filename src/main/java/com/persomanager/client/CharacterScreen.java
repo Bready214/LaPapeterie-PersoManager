@@ -341,22 +341,6 @@ public class CharacterScreen extends Screen {
     }
 
     private void pageVisage() {
-        section("Tête");
-        chips(new String[]{"Personnalisée", "Tête de mon skin"}, () -> data.headMode == 1 ? 0 : 1, i -> {
-            data.headMode = i == 0 ? 1 : 0;
-            if (data.headMode == 1 && data.hairColor == -1) data.hairColor = 0x3B2A20;
-            rebuildWidgets();
-        });
-        if (data.headMode == 0) {
-            section("Couleur des cheveux");
-            int[] hc = new int[HAIR.length + 1];
-            hc[0] = -1;
-            System.arraycopy(HAIR, 0, hc, 1, HAIR.length);
-            swatches(hc, () -> data.hairColor, c -> data.hairColor = c);
-            y += 2;
-            text("La tête de ton skin est gardée ; seuls les cheveux et la peau sont recolorés (∅ = couleur d'origine).", Ui.MUTED);
-            return;
-        }
         section("Coiffure");
         hairTiles();
         section("Couleur des cheveux");
@@ -390,8 +374,6 @@ public class CharacterScreen extends Screen {
         red = slider("Rouge", 0, 255, (data.skinColor >> 16) & 255, v -> setChannel(16, v), v -> String.valueOf(Math.round(v)));
         green = slider("Vert", 0, 255, (data.skinColor >> 8) & 255, v -> setChannel(8, v), v -> String.valueOf(Math.round(v)));
         blue = slider("Bleu", 0, 255, data.skinColor & 255, v -> setChannel(0, v), v -> String.valueOf(Math.round(v)));
-        section("Corps sous les vêtements");
-        chips(new String[]{"Sous-vêtements", "Nu"}, () -> data.base - 1, i -> data.base = i + 1);
     }
 
     private void pageTenue() {

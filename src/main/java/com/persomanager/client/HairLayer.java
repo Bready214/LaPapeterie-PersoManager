@@ -168,6 +168,35 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
                 b.raw(-12f, -0.9f, -8f - hgt, -4.5f + i * 1.35f, 1.8f, hgt + 0.2f, 1.3f, b.rnd(-0.25f, 0.1f), 0, 0, b.rnd(0.9f, 1.05f));
             }
             STYLES.add(b.out); }
+        // 9 queue de cheval : cheveux tirés, élastique et queue qui tombe dans le dos
+        { B b = new B(99); b.cap();
+            b.box(-4.85f, -8.4f, -3.6f, 0.4f, 5.0f, 8.2f, 0.9f); b.box(4.45f, -8.4f, -3.6f, 0.4f, 5.0f, 8.2f, 0.9f);
+            b.box(-4.6f, -8.4f, 4.45f, 9.2f, 5.5f, 0.4f, 0.9f);
+            b.raw(-12f, -0.9f, -4.4f, 4.7f, 1.8f, 1.4f, 1.6f, 0, 0, 0, 0.55f);                     // élastique
+            for (int i = 0; i < 5; i++) b.raw(-12f, -1.3f + b.rnd(-0.2f, 0.2f), -3.2f + i * 1.9f, 5.0f + i * 0.35f, 2.6f - i * 0.25f, 2.2f, 1.8f, 0.18f, 0, b.rnd(-0.08f, 0.08f), b.rnd(0.88f, 1.04f));
+            STYLES.add(b.out); }
+        // 10 dégradé : dessus fourni, côtés très courts
+        { B b = new B(1010); b.cap();
+            for (int i = 0; i < 7; i++) b.raw(-12f, -3.6f + i * 1.05f, -9.6f + b.rnd(0, 0.4f), -4.6f + b.rnd(0, 1f), 1.15f, 1.4f, 3.0f, b.rnd(-0.4f, -0.15f), 0, b.rnd(-0.15f, 0.15f), b.rnd(0.9f, 1.05f));
+            STYLES.add(b.out); }
+        // 11 tresses : fines nattes qui pendent tout autour, perles au bout
+        { B b = new B(1111); b.cap();
+            for (int i = 0; i < 22; i++) {
+                float a = (float) (-Math.PI * 0.05 + i / 21.0 * Math.PI * 1.1);
+                float cx = (float) Math.cos(a), cz = (float) Math.sin(a), k = Math.max(Math.abs(cx), Math.abs(cz));
+                float x = cx / k * (HAT_R + 0.1f), z = cz / k * (HAT_R + 0.1f);
+                if (z < -3.2f) continue;                                    // visage dégagé
+                float len = (z > 2 ? 14f : 10f) + b.rnd(-1.2f, 1.2f);
+                for (float y = -8f; y < -8f + len; y += 1.1f) b.raw(y, x - 0.4f, y, z - 0.4f, 0.8f, 1.15f, 0.8f, 0, b.rnd(-0.3f, 0.3f), 0, (int) (y * 2) % 2 == 0 ? 0.92f : 1.04f);
+                b.raw(-12f, x - 0.5f, -8f + len, z - 0.5f, 1f, 0.8f, 1f, 0, 0, 0, 0.6f);
+            }
+            STYLES.add(b.out); }
+        // 12 plaqué en arrière : cheveux lissés vers la nuque
+        { B b = new B(1212); b.cap();
+            b.box(-4.85f, -8.4f, -3.0f, 0.4f, 3.6f, 7.6f, 0.92f); b.box(4.45f, -8.4f, -3.0f, 0.4f, 3.6f, 7.6f, 0.92f);
+            b.box(-4.6f, -8.4f, 4.45f, 9.2f, 6.0f, 0.5f, 0.92f);
+            b.raw(-12f, -4.5f, -9.2f, -4.9f, 9.0f, 0.9f, 3.0f, -0.25f, 0, 0, 1.04f);           // volume au-dessus du front
+            STYLES.add(b.out); }
     }
 
     private static final java.util.Map<String, Float> HAT_BOTTOM = new java.util.HashMap<>();

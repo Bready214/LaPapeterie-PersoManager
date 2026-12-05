@@ -26,6 +26,7 @@ public final class ClientModEvents {
             if (e.getSkin(skin) instanceof PlayerRenderer r) {
                 r.addLayer(new BustLayer(r));
                 r.addLayer(new HairLayer(r));
+                r.addLayer(new MouthLayer<>(r));
                 r.addLayer(new ClothingLayer<>(r, e.getEntityModels(), "slim".equals(skin)));
             }
         }

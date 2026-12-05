@@ -368,6 +368,7 @@ public class CharacterScreen extends Screen {
         chips(FaceBuilder.BROW_NAMES, () -> data.brows, i -> data.brows = i);
         section("Bouche");
         chips(FaceBuilder.MOUTH_NAMES, () -> data.mouth, i -> data.mouth = i);
+        slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
         section("Barbe");
         chips(FaceBuilder.BEARD_NAMES, () -> data.beard, i -> data.beard = i);
         section("Signes particuliers");

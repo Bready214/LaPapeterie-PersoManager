@@ -159,6 +159,20 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         return "";
     }
 
+    private static final Map<Boolean, PlayerModel<LivingEntity>> ARM_MODELS = new HashMap<>();
+
+    /** Vue à la 1re personne : la manche du haut porté, posée sur le bras déjà dessiné (manche longue jusqu'au poignet, courte en haut). */
+    static void renderArm(PoseStack ps, MultiBufferSource buffers, int light, LivingEntity p, CharacterData d, boolean slim, ModelPart skinArm, boolean right) {
+        String id = wornId(p, d, ClothingSlot.TOP);
+        if (id == null || id.isEmpty()) return;
+        PlayerModel<LivingEntity> m = ARM_MODELS.computeIfAbsent(slim, s -> new PlayerModel<>(net.minecraft.client.Minecraft.getInstance().getEntityModels().bakeLayer(loc(ClothingSlot.TOP, s)), s));
+        ModelPart a = right ? m.rightArm : m.leftArm;
+        a.copyFrom(skinArm);
+        a.visible = true;
+        ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (slim ? id + "_slim" : id) + ".png");
+        a.render(ps, buffers.getBuffer(RenderType.entityTranslucent(tex)), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+    }
+
     private static void copyScale(ModelPart from, ModelPart to) {
         to.xScale = from.xScale; to.yScale = from.yScale; to.zScale = from.zScale;
     }

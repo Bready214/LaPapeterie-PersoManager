@@ -139,6 +139,8 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
     implementation fg.deobf("blank:curios-forge:5.14.1+1.20.1")
+    // Simple Voice Chat (facultatif) : la bouche bouge quand on parle. Copier voicechat-forge-1.20.1-2.6.27.jar dans libs/
+    compileOnly files("libs/voicechat-forge-1.20.1-2.6.27.jar")
     // Instance de test complète : mods du modpack copiés dans testmods/ (jamais publiés, ignorés par git).
     if (file('testmods').exists()) {
         fileTree('testmods').matching { include '*-0.jar' }.each { f ->

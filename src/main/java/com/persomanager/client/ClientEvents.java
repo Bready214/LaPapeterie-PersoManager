@@ -72,6 +72,31 @@ public final class ClientEvents {
         }
     }
 
+    /** Main à la 1re personne : bras du skin créé (teint, sous-vêtements) et manche de la tenue portée. */
+    @SubscribeEvent
+    public static void onRenderArm(net.minecraftforge.client.event.RenderArmEvent e) {
+        AbstractClientPlayer p = e.getPlayer();
+        CharacterData d = CharacterStore.get(p);
+        if (d == null || !d.hasVisualChanges()) return;
+        boolean slim = d.female();
+        if (!(Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(slim ? "slim" : "default") instanceof PlayerRenderer renderer)) return;
+        ResourceLocation tinted = SkinTinter.get(p.getUUID(), p.getSkinTextureLocation(), d, slim);
+        if (tinted == null) return;
+        e.setCanceled(true);
+        PlayerModel<AbstractClientPlayer> model = renderer.getModel();
+        boolean right = e.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
+        model.attackTime = 0f; model.crouching = false; model.swimAmount = 0f;
+        model.setupAnim(p, 0f, 0f, 0f, 0f, 0f);
+        arm.xRot = 0f; sleeve.xRot = 0f;
+        arm.visible = true; sleeve.visible = true;
+        PoseStack ps = e.getPoseStack();
+        int light = e.getPackedLight(), ov = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        arm.render(ps, e.getMultiBufferSource().getBuffer(RenderType.entitySolid(tinted)), light, ov);
+        sleeve.render(ps, e.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(tinted)), light, ov);
+        ClothingLayer.renderArm(ps, e.getMultiBufferSource(), light, p, d, slim, arm, right);
+    }
+
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) { CharacterStore.clearClient(); SkinTinter.clear(); }
 }

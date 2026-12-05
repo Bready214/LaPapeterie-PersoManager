@@ -13,7 +13,7 @@ import java.util.Random;
 final class FaceBuilder {
     private FaceBuilder() {}
 
-    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête"};
+    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué"};
     static final String[] BROW_NAMES = {"Fins", "Épais", "Arqués"};
     static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres"};
     static final String[] BEARD_NAMES = {"Aucune", "Naissante", "Moustache", "Barbe"};
@@ -22,11 +22,16 @@ final class FaceBuilder {
     private static NativeImage img;
     private static Random rnd;
     private static int hair;
+    /** Ce que contient chaque pixel de la tête (64x16) : 0 rien, 1 peau, 2 trait du visage, 3 barbe, 4 cheveux. Relu par {@link FaceHD}. */
+    static final byte[] KIND = new byte[64 * 16];
+    private static byte kind;
 
     static void paint(NativeImage target, CharacterData d, int tone) {
         img = target;
         rnd = new Random(d.looksKey().hashCode());
         hair = d.hairColor < 0 ? 0x3B2A20 : d.hairColor;
+        java.util.Arrays.fill(KIND, (byte) 0);
+        kind = 1;
 
         // Peau de la tête
         face(0, 8, 8, 8, tone, 0.9f);     // droite
@@ -36,9 +41,10 @@ final class FaceBuilder {
         face(8, 0, 8, 8, tone, 1.04f);    // dessus
         face(16, 0, 8, 8, tone, 0.78f);   // dessous
         img.fillRect(32, 0, 32, 16, 0);   // couche chapeau vide
+        kind = 2;
 
         int er = 3 + d.eyeY;                 // rangée des yeux (3..5)
-        int mr = Math.min(7, er + 2);        // bouche
+        int mr = Math.max(er + 1, Math.min(7, (int) Math.floor(5 + 0.5f * d.mouthY))); // bouche (redessinée en HD par FaceHD)
         // Joues et nez (ombres légères)
         front(3, er + 1, mul(tone, 0.9f)); front(4, er + 1, mul(tone, 0.86f));
         if (d.female()) { front(1, er + 1, mix(tone, 0xE88A8A, 0.18f)); front(6, er + 1, mix(tone, 0xE88A8A, 0.18f)); }
@@ -72,6 +78,7 @@ final class FaceBuilder {
         if (d.marks == 2) front(6, Math.min(7, mr), 0x3A2418);
 
         // Barbe
+        kind = 3;
         if (d.beard == 1) {
             for (int y = mr - 1; y < 8; y++) for (int x = 0; x < 8; x++)
                 if (!(y == mr && x >= 3 && x <= 4) && (y > mr - 1 || (x >= 2 && x <= 5))) front(x, y, mix(tone, hair, 0.32f));
@@ -86,6 +93,7 @@ final class FaceBuilder {
             }
         }
 
+        kind = 4;
         hairStyle(d.hairStyle);
     }
 
@@ -93,6 +101,8 @@ final class FaceBuilder {
 
     private static void hairStyle(int st) {
         if (st == 0) return;
+        if (st == 10) { hairStyle(1); for (int y = 1; y < 4; y++) for (int i = 0; i < 8; i++) { side(true, i, y, mixPx(0.45f)); side(false, i, y, mixPx(0.45f)); } return; } // dégradé : côtés courts
+        if (st >= 9) st = st == 11 ? 5 : st == 9 ? 7 : 1;          // queue de cheval, tresses, plaqué
         if (st == 8) { // crête
             for (int y = 0; y < 8; y++) { top(3, y); top(4, y); hat(8 + 3, y, hairPx()); hat(8 + 4, y, hairPx()); }
             front(3, 0, hairPx()); front(4, 0, hairPx());
@@ -183,6 +193,7 @@ final class FaceBuilder {
     private static void hat(int x, int y, int rgb) { set(32 + x, y, rgb); }
 
     private static void set(int x, int y, int rgb) {
+        if (y < 16) KIND[y * 64 + x] = kind;
         img.setPixelRGBA(x, y, 0xFF000000 | ((rgb & 255) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 255));
     }
 

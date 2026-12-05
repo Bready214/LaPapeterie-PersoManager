@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.5.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.6.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -27,7 +27,18 @@
 
 ## ✨ Fonctionnalités
 
-### 🆕 Nouveautés 1.5.0
+### 🆕 Nouveautés 1.6.0
+
+- **Tenues Réaliste refaites de zéro** (512x512) : vraie matière (jean, maille, polaire, cuir, doudoune matelassée), plis, coutures, boutons cousus. Les niveaux inférieurs sont réduits depuis cette version ; le 64x64 reste celui d'origine.
+- **15 tenues de marque** et 16 nouveaux coloris. Les marques sont fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain) ; plus la qualité monte, plus le logo est détaillé.
+- **Visage en haute définition** (256x256) : peau lissée, yeux avec iris, sourcils en trait, nez, lèvres, barbe et cheveux en mèches.
+- **Bouche réglable en hauteur**, indépendamment des yeux.
+- **La bouche bouge quand on parle** dans Simple Voice Chat (seulement si ce mod est installé).
+- **4 nouvelles coupes** : queue de cheval, dégradé, tresses, plaqué.
+- **Main à la première personne** : la main et la manche de la tenue portée.
+- Niveau « Ultra » retiré : le 512x512 n'existe plus qu'en Réaliste.
+
+### Nouveautés 1.5.0
 - **16 nouvelles tenues** : sweats vert sapin et bleu ciel, t-shirts rouge et moutarde, polo bordeaux, doudoune bleue, manteau gris anthracite, robes bleu nuit et émeraude, chinos marine et olive, jogging bleu, jupe noire, bonnet jaune, casquettes verte et beige (106 vêtements).
 - **Vêtements à chaque niveau de qualité** (avec La Papeterie - Qualité) : de 32x32 en Très basse (jamais moins) à 512x512 en Ultra et Réaliste, avec la matière du tissu (jean sergé, maille côtelée, cuir, doudoune matelassée, coton) et des coutures nettes.
 - **Cheveux redessinés** : mèches fines et régulières qui ondulent, sans cassure entre les mèches, de 32x32 à 512x512.
@@ -58,7 +69,7 @@
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_persomanager-1.5.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_persomanager-1.6.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/` sur le serveur et les clients.
 4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
 

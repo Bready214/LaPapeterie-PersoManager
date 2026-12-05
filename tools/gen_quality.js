@@ -5,12 +5,14 @@ const fs = require('fs');
 const path = require('path');
 const L = require(path.resolve(__dirname, '../../../LaPapeterie-Qualite/tools/scratch/lib.js'));
 const {fbm, hash} = L;
+const RC = require('./realistic_clothes');
 
 const RES = path.resolve(__dirname, '../src/main/resources');
 const A = path.join(RES, 'assets/persomanager');
 const Q = path.join(RES, 'lapapeterie_quality');
 // niveau : taille d'un vêtement (64 de base) ; jamais sous 32
-const LEVELS = {very_low: 32, low: 64, high: 128, very_high: 256, ultra: 512, realistic: 512};
+// Ultra n'existe plus : le 512 est réservé au Réaliste, redessiné de zéro ; Haute et Très haute en sont des réductions.
+const LEVELS = {very_low: 32, low: 64, high: 128, very_high: 256, realistic: 512};
 
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const hex = c => [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
@@ -35,6 +37,22 @@ const NEW = [
     ['bonnet_jaune', 'bonnet_gris', 'D9A92E', 'Bonnet jaune'],
     ['casquette_verte', 'casquette_rouge', '3B6B3A', 'Casquette verte'],
     ['casquette_beige', 'casquette_rouge', 'C9B48E', 'Casquette beige'],
+    // marques (fictives) : [id, modèle, couleur ou null, nom, sexe, marque, couleur du logo]
+    ['polo_lezard_jaune', 'polo_lezard_blanc', 'E8C547', 'Polo Le Lézard jaune', '', 'Le Lézard'],
+    ['polo_lezard_noir', 'polo_lezard_marine', '1E1E22', 'Polo Le Lézard noir', '', 'Le Lézard'],
+    ['tshirt_lezard', 'tshirt_blanc', null, 'T-shirt Le Lézard blanc', '', 'Le Lézard', '2E9E4F'],
+    ['casquette_lezard', 'casquette_noire', 'F2F2F2', 'Casquette Le Lézard', '', 'Le Lézard', '2E9E4F'],
+    ['sweat_felin', 'sweat_noir', null, 'Sweat à capuche Félin', '', 'Félin', 'F2F2F2'],
+    ['tshirt_felin', 'tshirt_rouge', null, 'T-shirt Félin rouge', '', 'Félin', 'F2F2F2'],
+    ['jogging_felin', 'jogging_noir', null, 'Jogging Félin', '', 'Félin', 'F2F2F2'],
+    ['baskets_felin', 'baskets_blanches', null, 'Baskets Félin', '', 'Félin', 'C0392B'],
+    ['sweat_comete', 'sweat_gris', '2B3A67', 'Sweat Comète bleu nuit', '', 'Comète', 'F2C200'],
+    ['tshirt_comete', 'tshirt_noir', 'F2F2F2', 'T-shirt Comète', '', 'Comète', '2B3A67'],
+    ['casquette_comete', 'casquette_noire', '2B3A67', 'Casquette Comète', '', 'Comète', 'F2C200'],
+    ['doudoune_nordik_noire', 'doudoune_noire', null, 'Doudoune noire Nordik', '', 'Nordik', 'E8E8E8'],
+    ['veste_survet_volta_rouge', 'veste_survet_volta', 'A8262B', 'Veste de survêtement Volta rouge', '', 'Volta'],
+    ['baskets_volta_noires', 'baskets_volta', '1E1E22', 'Baskets Volta noires', '', 'Volta'],
+    ['sweat_rivage', 'sweat_gris', 'D9CBB0', 'Sweat Rivage sable', '', 'Rivage', '3E6A8A'],
 ];
 
 /** Couleur dominante (opaque) d'une texture. */
@@ -68,13 +86,14 @@ function addOutfits() {
     const jsonFile = path.join(RES, 'persomanager_clothes.json');
     const cat = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
     const langs = ['fr_fr', 'en_us'].map(l => [l, JSON.parse(fs.readFileSync(path.join(A, 'lang', l + '.json'), 'utf8'))]);
-    for (const [id, base, col, name, gender] of NEW) {
+    for (const [id, base, col, name, gender, brand, logo] of NEW) {
         const src = cat.find(o => o.id === base);
-        const from = mainColor(L.readPng(path.join(A, 'textures/clothing', base + '.png'))), to = hex(col);
+        const from = mainColor(L.readPng(path.join(A, 'textures/clothing', base + '.png'))), to = col ? hex(col) : from.map(Math.round);
         for (const suf of ['', '_slim']) {
             const f = path.join(A, 'textures/clothing', base + suf + '.png');
             if (!fs.existsSync(f)) continue;
-            const r = recolor(L.readPng(f), from, to);
+            const r = col ? recolor(L.readPng(f), from, to) : L.readPng(f);
+            if (logo) for (const [x, y] of RC.logoPixels(brand, RC.whereOf(src.slot))) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); }
             L.writePng(path.join(A, 'textures/clothing', id + suf + '.png'), r.w, r.h, r.px);
         }
         const icon = recolor(L.readPng(path.join(A, 'textures/item', base + '.png')), mainColor(L.readPng(path.join(A, 'textures/item', base + '.png'))), to);
@@ -82,6 +101,7 @@ function addOutfits() {
         fs.writeFileSync(path.join(A, 'models/item', id + '.json'), JSON.stringify({parent: 'item/generated', textures: {layer0: 'persomanager:item/' + id}}, null, 2));
         const e = {id, slot: src.slot, name};
         if (gender || src.gender) e.gender = gender || src.gender;
+        if (brand || src.brand) e.brand = brand || src.brand;
         if (src.extras) e.extras = src.extras.map(x => {
             const xc = hex(x.color), d = Math.hypot(...xc.map((v, i) => v - from[i]));
             return {...x, color: d < 70 ? toHex(to.map((v, i) => v * Math.max(1, lum(...xc)) / Math.max(8, lum(...from)))) : x.color};
@@ -164,13 +184,19 @@ function down(img, size) {
     return out;
 }
 function clothingLevels() {
+    const cat = JSON.parse(fs.readFileSync(path.join(RES, 'persomanager_clothes.json'), 'utf8'));
+    fs.rmSync(path.join(Q, 'ultra'), {recursive: true, force: true});
+    const only = process.argv.find(a => a.startsWith('--only='));
     const dir = path.join(A, 'textures/clothing');
-    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.png'))) {
-        const id = f.slice(0, -4), img = L.readPng(path.join(dir, f)), mat = id === '_fabric' ? 'cotton' : material(id), seed = id.length * 31 + id.charCodeAt(0);
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.png') && (!only || f.startsWith(only.slice(7))))) {
+        const id = f.slice(0, -4), img = L.readPng(path.join(dir, f));
+        if (id === '_fabric') continue;
+        const base = id.replace(/_slim$/, ''), e = cat.find(o => o.id === base);
+        if (!e) continue;
+        const real = {w: 512, h: 512, px: RC.render(img, {id: base, slot: e.slot, brand: e.brand, slim: id.endsWith('_slim')})};
         for (const [lvl, size] of Object.entries(LEVELS)) {
-            const s = Math.round(size * img.w / 64);
-            const px = s < img.w ? down(img, s) : s === img.w ? img.px : upscale(img, s, mat, lvl === 'realistic', seed);
-            L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), s, s, px);
+            const px = size === 64 ? img.px : size === 512 ? real.px : down(real, size);
+            L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), size, size, px);
         }
     }
 }

@@ -49,8 +49,11 @@ public final class SkinTinter {
             FaceBuilder.paint(img, d, tone);
             BodyBase.UNDERWEAR = BodyBase.BRA = d.underwearColor >= 0 ? d.underwearColor : BodyBase.DEFAULT_UW;
             BodyBase.apply(img, d.base == 1, d.female(), slim, tone);
-            BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
             if (!d.bodyTex.isEmpty()) pasteBody(img, d.bodyTex, tone);
+            NativeImage hd = FaceHD.upscale(img, d, tone); // tête redessinée en 256x256
+            img.close();
+            img = hd;
+            BodyBase.UNDERWEAR = BodyBase.BRA = BodyBase.DEFAULT_UW;
         }
 
         Minecraft mc = Minecraft.getInstance();

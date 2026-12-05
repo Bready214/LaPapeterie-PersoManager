@@ -13,10 +13,11 @@ import java.util.Random;
 final class FaceBuilder {
     private FaceBuilder() {}
 
-    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué", "Frange côté", "Carré", "Afro", "Ondulé", "Couettes", "Undercut", "Mulet"};
+    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué", "Frange côté", "Carré", "Afro", "Ondulé", "Couettes", "Undercut", "Mulet", "Pixie", "Demi-queue", "Locks", "Très long"};
     static final String[] BROW_NAMES = {"Fins", "Épais", "Arqués"};
-    static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres", "Moue", "Fine", "Pulpeuse", "En coin"};
-    static final String[] EYE_NAMES = {"Amande", "Rondes", "Fines", "Tombantes", "Grands cils", "Mi-closes"};
+    static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres", "Moue", "Fine", "Pulpeuse", "En coin", "Triste", "En O", "Grand sourire"};
+    static final String[] EYE_NAMES = {"Amande", "Rondes", "Fines", "Tombantes", "Grands cils", "Mi-closes", "De chat", "Manga", "Rieurs"};
+    static final String[] NOSE_NAMES = {"Discret", "Normal", "Large", "Retroussé", "Aquilin", "Fin"};
     static final String[] BEARD_NAMES = {"Aucune", "Naissante", "Moustache", "Barbe"};
     static final String[] MARK_NAMES = {"Aucun", "Taches de rousseur", "Grain de beauté"};
 
@@ -104,7 +105,7 @@ final class FaceBuilder {
         if (st == 0) return;
         if (st == 10) { hairStyle(1); for (int y = 1; y < 4; y++) for (int i = 0; i < 8; i++) { side(true, i, y, mixPx(0.45f)); side(false, i, y, mixPx(0.45f)); } return; } // dégradé : côtés courts
         if (st == 18) { hairStyle(10); return; }                     // undercut : comme le dégradé
-        if (st >= 9) st = switch (st) { case 11, 13, 16, 17 -> 5; case 9 -> 7; case 14, 19 -> 4; case 15 -> 6; default -> 1; };
+        if (st >= 9) st = switch (st) { case 11, 13, 16, 17, 21, 22, 23 -> 5; case 9 -> 7; case 14, 19 -> 4; case 15 -> 6; default -> 1; };
         if (st == 8) { // crête
             for (int y = 0; y < 8; y++) { top(3, y); top(4, y); hat(8 + 3, y, hairPx()); hat(8 + 4, y, hairPx()); }
             front(3, 0, hairPx()); front(4, 0, hairPx());

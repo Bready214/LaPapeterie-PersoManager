@@ -23,10 +23,10 @@ public class CharacterData {
     /** Tête : 0 = celle de mon skin (recolorée), 1 = visage entièrement personnalisé. */
     public int headMode = 1;
     /** Visage personnalisé. */
-    public int hairStyle = 1, eyeColor = 0x4A7BB5, eyeY = 4, eyeGap = 2, brows = 0, mouth = 0, beard = 0, marks = 0, eyeShape = 0, eyeSize = 2, nose = 1;
+    public int hairStyle = 1, eyeColor = 0x4A7BB5, eyeY = 4, eyeGap = 2, brows = 0, mouth = 0, beard = 0, marks = 0, eyeShape = 0, eyeSize = 2, nose = 1, noseY = 3, mouthSize = 2;
     /** Hauteur de la bouche, indépendante des yeux : centre à 5 + 0,5 × mouthY pixels du haut du visage (0..5). */
     public int mouthY = 3;
-    public static final int HAIR_STYLES = 20, BROWS = 3, MOUTHS = 8, EYE_SHAPES = 6, BEARDS = 4, MARKS = 3;
+    public static final int HAIR_STYLES = 24, BROWS = 3, MOUTHS = 11, EYE_SHAPES = 9, NOSES = 6, BEARDS = 4, MARKS = 3;
     public String firstName = "";
     public String lastName = "";
     /** État civil (rempli à la création, sert à la carte d'identité MinePhone). */
@@ -47,7 +47,7 @@ public class CharacterData {
         d.created = created; d.editAllowed = editAllowed;
         d.height = height; d.width = width; d.head = head; d.bust = bust;
         d.skinColor = skinColor; d.hairColor = hairColor; d.headMode = headMode;
-        d.hairStyle = hairStyle; d.eyeColor = eyeColor; d.eyeY = eyeY; d.eyeGap = eyeGap; d.brows = brows; d.mouth = mouth; d.beard = beard; d.marks = marks; d.mouthY = mouthY; d.eyeShape = eyeShape; d.eyeSize = eyeSize; d.nose = nose; d.firstName = firstName; d.lastName = lastName;
+        d.hairStyle = hairStyle; d.eyeColor = eyeColor; d.eyeY = eyeY; d.eyeGap = eyeGap; d.brows = brows; d.mouth = mouth; d.beard = beard; d.marks = marks; d.mouthY = mouthY; d.eyeShape = eyeShape; d.eyeSize = eyeSize; d.nose = nose; d.noseY = noseY; d.mouthSize = mouthSize; d.firstName = firstName; d.lastName = lastName;
         d.birth = birth; d.place = place; d.sex = sex; d.mailPass = mailPass;
         d.base = base; d.worn = worn.clone();
         return d;
@@ -62,7 +62,7 @@ public class CharacterData {
         headMode = Mth.clamp(headMode, 0, 1);
         if (hairColor != -1 || headMode == 1) hairColor = hairColor == -1 ? 0x3B2A20 : hairColor & 0xFFFFFF;
         eyeColor &= 0xFFFFFF;
-        hairStyle = Mth.clamp(hairStyle, 0, HAIR_STYLES - 1); eyeY = Mth.clamp(eyeY, 0, 8); eyeGap = Mth.clamp(eyeGap, 0, 6); eyeShape = Mth.clamp(eyeShape, 0, EYE_SHAPES - 1); eyeSize = Mth.clamp(eyeSize, 0, 4); nose = Mth.clamp(nose, 0, 3);
+        hairStyle = Mth.clamp(hairStyle, 0, HAIR_STYLES - 1); eyeY = Mth.clamp(eyeY, 0, 8); eyeGap = Mth.clamp(eyeGap, 0, 6); eyeShape = Mth.clamp(eyeShape, 0, EYE_SHAPES - 1); eyeSize = Mth.clamp(eyeSize, 0, 4); nose = Mth.clamp(nose, 0, NOSES - 1); noseY = Mth.clamp(noseY, 0, 6); mouthSize = Mth.clamp(mouthSize, 0, 4);
         brows = Mth.clamp(brows, 0, BROWS - 1); mouth = Mth.clamp(mouth, 0, MOUTHS - 1); beard = Mth.clamp(beard, 0, BEARDS - 1); marks = Mth.clamp(marks, 0, MARKS - 1); mouthY = Mth.clamp(mouthY, 0, 5);
         firstName = cleanName(firstName);
         lastName = cleanName(lastName);
@@ -90,7 +90,7 @@ public class CharacterData {
     /** Clé de cache de la texture générée. */
     public String looksKey() {
         return skinColor + ":" + hairColor + ":" + headMode + ":" + hairStyle + ":" + eyeColor + ":" + eyeY + ":" + eyeGap + ":" + brows + ":"
-                + mouth + ":" + mouthY + ":" + beard + ":" + marks + ":" + base + ":" + sex + ":" + bodyTex + ":" + underwearColor + ":" + eyeShape + ":" + eyeSize + ":" + nose;
+                + mouth + ":" + mouthY + ":" + beard + ":" + marks + ":" + base + ":" + sex + ":" + bodyTex + ":" + underwearColor + ":" + eyeShape + ":" + eyeSize + ":" + nose + ":" + noseY + ":" + mouthSize;
     }
 
     public String rpName() {
@@ -108,7 +108,7 @@ public class CharacterData {
         t.putInt("skinColor", skinColor);
         t.putInt("hairColor", hairColor);
         t.putInt("headMode", headMode);
-        t.putIntArray("face", new int[]{hairStyle, eyeColor, eyeY, eyeGap, brows, mouth, beard, marks, mouthY, 2, eyeShape, eyeSize, nose});
+        t.putIntArray("face", new int[]{hairStyle, eyeColor, eyeY, eyeGap, brows, mouth, beard, marks, mouthY, 2, eyeShape, eyeSize, nose, noseY, mouthSize});
         t.putString("firstName", firstName);
         t.putString("lastName", lastName);
         t.putString("birth", birth);
@@ -140,6 +140,8 @@ public class CharacterData {
         d.eyeShape = f.length >= 11 ? f[10] : 0;
         d.eyeSize = f.length >= 12 ? f[11] : 2;
         d.nose = f.length >= 13 ? f[12] : 1;
+        d.noseY = f.length >= 14 ? f[13] : 3;
+        d.mouthSize = f.length >= 15 ? f[14] : 2;
         if (f.length < 10 && f.length >= 8) { d.eyeY *= 4; d.eyeGap = 2 + 2 * d.eyeGap; } // avant 1.7 : 3 hauteurs et 2 écarts
         d.firstName = t.getString("firstName");
         d.lastName = t.getString("lastName");

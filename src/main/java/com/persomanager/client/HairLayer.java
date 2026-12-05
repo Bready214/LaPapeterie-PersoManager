@@ -244,6 +244,32 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             b.box(-4.85f, -8.4f, -3.8f, 0.4f, 3.6f, 8.4f, 0.92f); b.box(4.45f, -8.4f, -3.8f, 0.4f, 3.6f, 8.4f, 0.92f);
             b.back(11f, 1.2f);
             STYLES.add(b.out); }
+        // 20 pixie : très court, longue mèche balayée sur le front
+        { B b = new B(2020); b.cap(); b.sweep(-1);
+            b.box(-4.85f, -8.4f, -3.8f, 0.4f, 3.0f, 8.4f, 0.92f); b.box(4.45f, -8.4f, -3.8f, 0.4f, 3.0f, 8.4f, 0.92f);
+            b.box(-4.6f, -8.4f, 4.45f, 9.2f, 4.0f, 0.5f, 0.92f);
+            STYLES.add(b.out); }
+        // 21 demi-queue : cheveux longs lâchés, petite queue sur le haut de l'arrière
+        { B b = new B(2121); b.cap(); b.fringe(1.2f, 0.5f);
+            b.side(-1, -3.6f, 10f, 1f, true); b.side(1, -3.6f, 10f, 1f, true); b.back(15f, 1.2f);
+            b.raw(-12f, -0.8f, -6.2f, 5.2f, 1.6f, 1.2f, 1.2f, 0, 0, 0, 0.55f);
+            for (int i = 0; i < 3; i++) b.raw(-12f, -1.1f, -5.2f + i * 1.6f, 5.6f + i * 0.3f, 2.2f - i * 0.3f, 1.8f, 1.4f, 0.2f, 0, 0, b.rnd(0.9f, 1.04f));
+            STYLES.add(b.out); }
+        // 22 locks : grosses mèches roulées qui tombent tout autour
+        { B b = new B(2222); b.cap();
+            for (int i = 0; i < 16; i++) {
+                float a = (float) (-Math.PI * 0.05 + i / 15.0 * Math.PI * 1.1);
+                float cx = (float) Math.cos(a), cz = (float) Math.sin(a), k = Math.max(Math.abs(cx), Math.abs(cz));
+                float x = cx / k * (HAT_R + 0.2f), z = cz / k * (HAT_R + 0.2f);
+                if (z < -3.2f) continue;                                    // visage dégagé
+                float len = (z > 2 ? 15f : 10.5f) + b.rnd(-1.5f, 1.5f);
+                for (float y = -8f; y < -8f + len; y += 1.6f) b.raw(y, x - 0.65f, y, z - 0.65f, 1.3f, 1.7f, 1.3f, 0, b.rnd(-0.4f, 0.4f), 0, b.rnd(0.86f, 1.04f));
+            }
+            STYLES.add(b.out); }
+        // 23 très long : jusqu'en bas du dos
+        { B b = new B(2323); b.cap(); b.fringe(1.0f, 0.4f);
+            b.side(-1, -3.6f, 12f, 1.2f, true); b.side(1, -3.6f, 12f, 1.2f, true); b.back(24f, 1.8f);
+            STYLES.add(b.out); }
     }
 
     private static final java.util.Map<String, Float> HAT_BOTTOM = new java.util.HashMap<>();

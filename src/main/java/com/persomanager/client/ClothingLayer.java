@@ -113,8 +113,9 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         for (ClothingSlot slot : ClothingSlot.values()) {
             String id = wornId(entity, pd, slot);
             if (id == null || id.isEmpty()) continue;
-            PlayerModel<T> m = models[slot.ordinal()];
-            parent.copyPropertiesTo(m);
+            HumanoidModel<T> rig = SpaCompat.clothing(parent, slot, INFLATE[slot.ordinal()]);
+            HumanoidModel<T> m = rig != null ? rig : models[slot.ordinal()];
+            parent.copyPropertiesTo(m); // Smooth Player Animations : plie aussi le modèle du vêtement
             copyScale(parent.head, m.head);
             m.setAllVisible(false);
             switch (slot) {
@@ -122,7 +123,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 case TOP -> { m.body.visible = true; m.leftArm.visible = true; m.rightArm.visible = true; }
                 case LEGS, FEET -> { m.leftLeg.visible = true; m.rightLeg.visible = true; }
             }
-            String file = slot == ClothingSlot.TOP && slim ? id + "_slim" : id;
+            String file = slot == ClothingSlot.TOP && slim && rig == null ? id + "_slim" : id; // le maillage plié de SPA est à bras larges
             ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + file + ".png");
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);

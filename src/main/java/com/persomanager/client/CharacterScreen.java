@@ -371,10 +371,12 @@ public class CharacterScreen extends Screen {
         section("Sourcils");
         lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 2.6f, 1);
         section("Nez");
-        lookTiles(new String[]{"Discret", "Normal", "Large", "Retroussé"}, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
+        lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
+        slider("Hauteur du nez", 0, 6, data.noseY, v -> data.noseY = (int) Math.round(v), v -> Math.round(v) + 1 + " / 7");
         section("Bouche");
         lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 0f, 2.6f, 2);
         slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
+        slider("Taille de la bouche", 0, 4, data.mouthSize, v -> data.mouthSize = (int) Math.round(v), v -> new String[]{"Très petite", "Petite", "Normale", "Grande", "Très grande"}[(int) Math.round(v)]);
         section("Barbe");
         lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1f, 0);
         section("Signes particuliers");

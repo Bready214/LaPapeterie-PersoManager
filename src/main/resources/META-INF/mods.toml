@@ -22,3 +22,11 @@ description='''${mod_description}'''
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# Emplacements de vêtements (tête, haut, bas, chaussures)
+[[dependencies.${mod_id}]]
+    modId="curios"
+    mandatory=true
+    versionRange="[5.14,)"
+    ordering="NONE"
+    side="BOTH"

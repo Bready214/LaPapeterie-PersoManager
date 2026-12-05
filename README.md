@@ -2,12 +2,12 @@
 
 # 🧍 La Papeterie — PersoManager
 
-**Créez votre identité de jeu et personnalisez l’apparence de votre personnage : nom RP, taille, carrure, tête et couleur de peau.**
+**Créez votre identité de jeu et un vrai skin sur mesure : visage, coiffure 3D, silhouette homme/femme, vêtements de marque portables par les joueurs comme par les PNJ.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.2.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.4.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -27,6 +27,16 @@
 
 ## ✨ Fonctionnalités
 
+### 🆕 Nouveautés 1.4.0
+- **Éditeur repensé et adaptatif** : onglets Infos, Morphologie, Visage, Peau et Tenue ; barre latérale ou onglets en haut selon la taille de la fenêtre, contenu qui défile à la molette, textes raccourcis proprement.
+- **Skin entièrement personnalisé** : garder la tête de son skin (cheveux recolorables) ou tout créer — coupe, couleur des cheveux et des yeux, hauteur et écart des yeux, sourcils, bouche, barbe, taches de rousseur ou grain de beauté.
+- **Coiffures en relief 3D**, mèche par mèche avec des pointes irrégulières : court, frange, mi-long, long jusqu'au milieu du dos, bouclé, chignon, crête. Sous un chapeau, seule la partie couverte disparaît, les mèches ressortent dessous.
+- **Deux silhouettes** : homme (bras larges) et femme (bras fins, poitrine en relief façon MCA dont la taille se règle dans Morphologie, sous-vêtements féminins). Les hauts épousent la poitrine.
+- **90 vêtements** dont des marques fictives (Volta, Le Lézard, Nordik, Rivage, Urbain), avec volumes en relief (visières, bords de chapeau, capuches, semelles…), grille de choix par catégorie et bouton Aléatoire.
+- **Vêtements Curios** (4 emplacements : tête, haut, bas, pieds), aussi sur les zombies, villageois zombies et les **citoyens MineColonies** : clic droit avec un vêtement pour habiller un PNJ, accroupi main vide pour lui en retirer un.
+- **API pour les autres mods** : un PNJ peut recevoir une apparence PersoManager et s'éditer avec le même éditeur (utilisé par les PNJ de CinemaTV).
+- Date de naissance : les « / » se placent tout seuls ; préréglage « Petit gabarit ».
+
 - Création du personnage avec aperçu visuel pendant la personnalisation.
 - Choix du prénom et du nom RP.
 - Personnalisation des proportions : taille, carrure et taille de la tête.
@@ -43,11 +53,11 @@
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_persomanager-1.2.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_persomanager-1.4.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/` sur le serveur et les clients.
 4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
 
-Aucun autre mod n’est requis pour la personnalisation de base.
+**[Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) 5.x est requis** (emplacements de vêtements).
 
 ## 🎮 Prise en main
 

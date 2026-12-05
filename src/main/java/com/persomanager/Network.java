@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Network {
-    private static final String VERSION = "1";
+    private static final String VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PersoManager.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -67,4 +67,5 @@ public final class Network {
             ctx.get().setPacketHandled(true);
         }
     }
+
 }

@@ -15,20 +15,39 @@ public class CharacterData {
     public float height = 1f;
     public float width = 1f;
     public float head = 1f;
+    /** Taille de la poitrine (silhouette féminine), 0..1. */
+    public float bust = 0.5f;
     public int skinColor = 0xFFFFFF;
+    /** -1 = cheveux d'origine du skin (seulement en mode "tête de mon skin"). */
+    public int hairColor = 0x3B2A20;
+    /** Tête : 0 = celle de mon skin (recolorée), 1 = visage entièrement personnalisé. */
+    public int headMode = 1;
+    /** Visage personnalisé. */
+    public int hairStyle = 1, eyeColor = 0x4A7BB5, eyeY = 1, eyeGap = 0, brows = 0, mouth = 0, beard = 0, marks = 0;
+    public static final int HAIR_STYLES = 9, BROWS = 3, MOUTHS = 4, BEARDS = 4, MARKS = 3;
     public String firstName = "";
     public String lastName = "";
     /** État civil (rempli à la création, sert à la carte d'identité MinePhone). */
     public String birth = "", place = "", sex = "";
     /** Mot de passe de la boîte mail : seulement transmis à la création, jamais enregistré. */
     public String mailPass = "";
+    /** Corps sous les vêtements : 0 = skin d'origine, 1 = sous-vêtements, 2 = nu. */
+    public int base = 1;
+    /** Tenue choisie à la création : id par emplacement (HEAD, TOP, LEGS, FEET), "" = rien. Le serveur la met dans les emplacements Curios. */
+    public String[] worn = {"", "", "", ""};
+    /** PNJ d'autres mods : texture dont on reprend le corps (tenue de travail), "" = corps généré. */
+    public String bodyTex = "";
+    /** Couleur des sous-vêtements générés (-1 = par défaut). */
+    public int underwearColor = -1;
 
     public CharacterData copy() {
         CharacterData d = new CharacterData();
         d.created = created; d.editAllowed = editAllowed;
-        d.height = height; d.width = width; d.head = head;
-        d.skinColor = skinColor; d.firstName = firstName; d.lastName = lastName;
+        d.height = height; d.width = width; d.head = head; d.bust = bust;
+        d.skinColor = skinColor; d.hairColor = hairColor; d.headMode = headMode;
+        d.hairStyle = hairStyle; d.eyeColor = eyeColor; d.eyeY = eyeY; d.eyeGap = eyeGap; d.brows = brows; d.mouth = mouth; d.beard = beard; d.marks = marks; d.firstName = firstName; d.lastName = lastName;
         d.birth = birth; d.place = place; d.sex = sex; d.mailPass = mailPass;
+        d.base = base; d.worn = worn.clone();
         return d;
     }
 
@@ -36,13 +55,22 @@ public class CharacterData {
         height = Mth.clamp(height, MIN_HEIGHT, MAX_HEIGHT);
         width = Mth.clamp(width, MIN_WIDTH, MAX_WIDTH);
         head = Mth.clamp(head, MIN_HEAD, MAX_HEAD);
+        bust = Mth.clamp(bust, 0f, 1f);
         skinColor &= 0xFFFFFF;
+        headMode = Mth.clamp(headMode, 0, 1);
+        if (hairColor != -1 || headMode == 1) hairColor = hairColor == -1 ? 0x3B2A20 : hairColor & 0xFFFFFF;
+        eyeColor &= 0xFFFFFF;
+        hairStyle = Mth.clamp(hairStyle, 0, HAIR_STYLES - 1); eyeY = Mth.clamp(eyeY, 0, 2); eyeGap = Mth.clamp(eyeGap, 0, 1);
+        brows = Mth.clamp(brows, 0, BROWS - 1); mouth = Mth.clamp(mouth, 0, MOUTHS - 1); beard = Mth.clamp(beard, 0, BEARDS - 1); marks = Mth.clamp(marks, 0, MARKS - 1);
         firstName = cleanName(firstName);
         lastName = cleanName(lastName);
         place = cleanName(place);
         if (!birth.matches("\\d{2}/\\d{2}/\\d{4}")) birth = "";
         if (!sex.equals("M") && !sex.equals("F") && !sex.equals("X")) sex = "";
         if (mailPass.length() > 30) mailPass = mailPass.substring(0, 30);
+        base = Mth.clamp(base, 1, 2); // le skin d'origine n'est plus proposé
+        for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
+            if (!com.persomanager.clothing.Clothes.valid(worn[sl.ordinal()], sl)) worn[sl.ordinal()] = "";
     }
 
     private static String cleanName(String s) {
@@ -52,7 +80,15 @@ public class CharacterData {
     }
 
     public boolean hasVisualChanges() {
-        return height != 1f || width != 1f || head != 1f || skinColor != 0xFFFFFF;
+        return true; // le corps est toujours généré (plus d'option "mon skin")
+    }
+
+    public boolean female() { return "F".equals(sex); }
+
+    /** Clé de cache de la texture générée. */
+    public String looksKey() {
+        return skinColor + ":" + hairColor + ":" + headMode + ":" + hairStyle + ":" + eyeColor + ":" + eyeY + ":" + eyeGap + ":" + brows + ":"
+                + mouth + ":" + beard + ":" + marks + ":" + base + ":" + sex + ":" + bodyTex + ":" + underwearColor;
     }
 
     public String rpName() {
@@ -66,13 +102,21 @@ public class CharacterData {
         t.putFloat("height", height);
         t.putFloat("width", width);
         t.putFloat("head", head);
+        t.putFloat("bust", bust);
         t.putInt("skinColor", skinColor);
+        t.putInt("hairColor", hairColor);
+        t.putInt("headMode", headMode);
+        t.putIntArray("face", new int[]{hairStyle, eyeColor, eyeY, eyeGap, brows, mouth, beard, marks});
         t.putString("firstName", firstName);
         t.putString("lastName", lastName);
         t.putString("birth", birth);
         t.putString("place", place);
         t.putString("sex", sex);
         if (!mailPass.isEmpty()) t.putString("mailPass", mailPass);
+        t.putInt("base", base);
+        for (int i = 0; i < 4; i++) t.putString("worn" + i, worn[i]);
+        if (!bodyTex.isEmpty()) t.putString("bodyTex", bodyTex);
+        if (underwearColor >= 0) t.putInt("underwearColor", underwearColor);
         return t;
     }
 
@@ -84,13 +128,22 @@ public class CharacterData {
         d.height = t.contains("height") ? t.getFloat("height") : 1f;
         d.width = t.contains("width") ? t.getFloat("width") : 1f;
         d.head = t.contains("head") ? t.getFloat("head") : 1f;
+        d.bust = t.contains("bust") ? t.getFloat("bust") : 0.5f;
         d.skinColor = t.contains("skinColor") ? t.getInt("skinColor") : 0xFFFFFF;
+        d.hairColor = t.contains("hairColor") ? t.getInt("hairColor") : -1;
+        d.headMode = t.contains("headMode") ? t.getInt("headMode") : 0; // anciens persos : tête de leur skin
+        int[] f = t.getIntArray("face");
+        if (f.length == 8) { d.hairStyle = f[0]; d.eyeColor = f[1]; d.eyeY = f[2]; d.eyeGap = f[3]; d.brows = f[4]; d.mouth = f[5]; d.beard = f[6]; d.marks = f[7]; }
         d.firstName = t.getString("firstName");
         d.lastName = t.getString("lastName");
         d.birth = t.getString("birth");
         d.place = t.getString("place");
         d.sex = t.getString("sex");
         d.mailPass = t.getString("mailPass");
+        d.base = t.contains("base") ? t.getInt("base") : 1;
+        for (int i = 0; i < 4; i++) d.worn[i] = t.getString("worn" + i);
+        d.bodyTex = t.getString("bodyTex");
+        d.underwearColor = t.contains("underwearColor") ? t.getInt("underwearColor") : -1;
         d.clamp();
         return d;
     }

@@ -16,6 +16,7 @@ public class PersoManager {
 
     public PersoManager() {
         Network.register();
+        com.persomanager.clothing.Clothes.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         MinecraftForge.EVENT_BUS.register(this);
     }
 

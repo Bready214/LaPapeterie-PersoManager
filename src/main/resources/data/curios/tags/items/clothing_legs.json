@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "persomanager:jean_bleu",
+    "persomanager:jean_noir",
+    "persomanager:jean_dechire",
+    "persomanager:chino_beige",
+    "persomanager:pantalon_costume",
+    "persomanager:jogging_gris",
+    "persomanager:jogging_noir",
+    "persomanager:cargo_kaki",
+    "persomanager:short_jean",
+    "persomanager:jupe_plissee",
+    "persomanager:jupe_rouge",
+    "persomanager:jupe_fleurie",
+    "persomanager:jogging_volta",
+    "persomanager:short_volta",
+    "persomanager:chino_lezard",
+    "persomanager:jean_rivage",
+    "persomanager:cargo_urbain",
+    "persomanager:legging_noir",
+    "persomanager:jupe_jean",
+    "persomanager:jupe_longue"
+  ]
+}

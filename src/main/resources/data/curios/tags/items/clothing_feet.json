@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "persomanager:baskets_blanches",
+    "persomanager:baskets_noires",
+    "persomanager:baskets_montantes",
+    "persomanager:chaussures_cuir",
+    "persomanager:mocassins",
+    "persomanager:bottes_marron",
+    "persomanager:rangers",
+    "persomanager:sandales",
+    "persomanager:baskets_volta",
+    "persomanager:baskets_lezard",
+    "persomanager:bottes_nordik",
+    "persomanager:bottines",
+    "persomanager:chaussures_ville",
+    "persomanager:tongs",
+    "persomanager:talons_noirs",
+    "persomanager:talons_rouges",
+    "persomanager:ballerines"
+  ]
+}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.persomanager.CharacterData;
 import com.persomanager.CharacterStore;
 import com.persomanager.PersoManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -34,19 +35,21 @@ public final class ClientEvents {
         if (d == null || !d.hasVisualChanges()) return;
 
         e.setCanceled(true);
+        // Morphologie : femme = bras fins (modèle "slim"), homme/autre = modèle large
+        boolean slim = d.female();
         PlayerRenderer renderer = e.getRenderer();
+        var skins = Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap();
+        if (skins.get(slim ? "slim" : "default") instanceof PlayerRenderer r) renderer = r;
         PoseStack ps = e.getPoseStack();
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();
 
         MultiBufferSource buffers = e.getMultiBufferSource();
-        if (d.skinColor != 0xFFFFFF) {
-            ResourceLocation skin = p.getSkinTextureLocation();
-            ResourceLocation tinted = SkinTinter.get(p.getUUID(), skin, d.skinColor);
-            if (tinted != null) {
-                buffers = new TintedBuffers(buffers, Map.of(
-                        model.renderType(skin), model.renderType(tinted),
-                        RenderType.itemEntityTranslucentCull(skin), RenderType.itemEntityTranslucentCull(tinted)));
-            }
+        ResourceLocation skin = p.getSkinTextureLocation();
+        ResourceLocation tinted = SkinTinter.get(p.getUUID(), skin, d, slim);
+        if (tinted != null) {
+            buffers = new TintedBuffers(buffers, Map.of(
+                    model.renderType(skin), model.renderType(tinted),
+                    RenderType.itemEntityTranslucentCull(skin), RenderType.itemEntityTranslucentCull(tinted)));
         }
 
         ps.pushPose();

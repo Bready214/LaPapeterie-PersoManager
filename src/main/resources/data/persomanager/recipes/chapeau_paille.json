@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "result": {
+    "item": "persomanager:chapeau_paille",
+    "count": 1
+  }
+}

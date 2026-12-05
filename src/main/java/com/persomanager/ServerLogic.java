@@ -27,12 +27,20 @@ public final class ServerLogic {
             d.place = cur.place;
             d.sex = cur.sex;
         }
+        String[] outfit = d.worn.clone(); // déjà validé par clamp()
+        d.worn = new String[]{"", "", "", ""};
         d.created = true;
         d.editAllowed = false; // l'autorisation est à usage unique
         CharacterStore.save(p, d);
         refresh(p);
         p.sendSystemMessage(Component.literal("Personnage enregistré !").withStyle(ChatFormatting.GREEN));
-        if (first) createPapers(p, d, pass);
+        if (first) {
+            // Tenue choisie à la création : posée dans les emplacements Curios
+            for (com.persomanager.clothing.ClothingSlot sl : com.persomanager.clothing.ClothingSlot.values())
+                if (!outfit[sl.ordinal()].isEmpty() && com.persomanager.clothing.Clothes.worn(p, sl).isEmpty())
+                    com.persomanager.clothing.Clothes.equip(p, sl, com.persomanager.clothing.Clothes.stack(outfit[sl.ordinal()]));
+            createPapers(p, d, pass);
+        }
         else if (!d.firstName.equals(cur.firstName) || !d.lastName.equals(cur.lastName))
             renamePapers(p, cur.firstName, cur.lastName, d.firstName, d.lastName);
     }

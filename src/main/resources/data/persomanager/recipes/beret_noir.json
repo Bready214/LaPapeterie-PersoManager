@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MSM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:black_wool"
+    },
+    "S": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "result": {
+    "item": "persomanager:beret_noir",
+    "count": 1
+  }
+}

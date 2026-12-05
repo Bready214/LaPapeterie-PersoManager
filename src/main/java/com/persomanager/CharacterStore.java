@@ -17,6 +17,12 @@ public final class CharacterStore {
 
     private CharacterStore() {}
 
+    /** Apparence de n'importe quelle entité : joueurs, ou PNJ d'autres mods enregistrés auprès de {@link com.persomanager.api.PersoApi}. */
+    public static CharacterData of(net.minecraft.world.entity.LivingEntity e) {
+        if (e instanceof Player p) return get(p);
+        return com.persomanager.api.PersoApi.lookOf(e);
+    }
+
     public static CharacterData get(Player p) {
         if (p.level() != null && p.level().isClientSide) {
             if (preview != null && p.getUUID().equals(previewOwner)) return preview;

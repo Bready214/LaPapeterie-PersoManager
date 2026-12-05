@@ -34,7 +34,10 @@
 - **Visage en haute définition** (256x256) : peau lissée, yeux avec iris, sourcils en trait, nez, lèvres, barbe et cheveux en mèches.
 - **Bouche réglable en hauteur**, indépendamment des yeux.
 - **La bouche bouge quand on parle** dans Simple Voice Chat (seulement si ce mod est installé).
-- **4 nouvelles coupes** : queue de cheval, dégradé, tresses, plaqué.
+- **11 nouvelles coupes** : queue de cheval, dégradé, tresses, plaqué, frange sur le côté (cheveux longs), carré, afro, ondulé, couettes, undercut, mulet. Bouclé refait ; les mèches longues ne traversent plus les épaules.
+- **Menu à vignettes** (comme un créateur d'avatar) pour la coiffure, les yeux, les sourcils, la bouche et la barbe : on voit le résultat avant de choisir.
+- **Yeux** : 6 formes, hauteur sur 9 crans et écart sur 7 crans. **Bouche** : 8 formes.
+- Les hauts suivent la poitrine de près ; rien n'est ajouté sous 10 % de poitrine.
 - **Main à la première personne** : la main et la manche de la tenue portée.
 - Niveau « Ultra » retiré : le 512x512 n'existe plus qu'en Réaliste.
 

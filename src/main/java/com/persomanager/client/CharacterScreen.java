@@ -356,21 +356,22 @@ public class CharacterScreen extends Screen {
             return;
         }
         section("Coiffure");
-        chips(FaceBuilder.HAIR_NAMES, () -> data.hairStyle, i -> data.hairStyle = i);
+        hairTiles();
         section("Couleur des cheveux");
         swatches(HAIR, () -> data.hairColor, c -> data.hairColor = c);
         section("Yeux");
+        lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 180f, 1.6f, 1);
         swatches(EYES, () -> data.eyeColor, c -> data.eyeColor = c);
         y += 2;
-        chips(new String[]{"Hauts", "Au milieu", "Bas"}, () -> data.eyeY, i -> data.eyeY = i);
-        chips(new String[]{"Rapprochés", "Écartés"}, () -> data.eyeGap, i -> data.eyeGap = i);
+        slider("Hauteur des yeux", 0, 8, data.eyeY, v -> data.eyeY = Math.round(v), v -> Math.round(v) + 1 + " / 9");
+        slider("Écart des yeux", 0, 6, data.eyeGap, v -> data.eyeGap = Math.round(v), v -> Math.round(v) + 1 + " / 7");
         section("Sourcils");
-        chips(FaceBuilder.BROW_NAMES, () -> data.brows, i -> data.brows = i);
+        lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 180f, 1.6f, 1);
         section("Bouche");
-        chips(FaceBuilder.MOUTH_NAMES, () -> data.mouth, i -> data.mouth = i);
+        lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 180f, 1.6f, 2);
         slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
         section("Barbe");
-        chips(FaceBuilder.BEARD_NAMES, () -> data.beard, i -> data.beard = i);
+        lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 200f, 1f, 0);
         section("Signes particuliers");
         chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i);
     }
@@ -705,6 +706,61 @@ public class CharacterScreen extends Screen {
     }
 
     /** Pastille de couleur (-1 = couleur d'origine). */
+    /** Grille de vignettes : la tête du perso avec chaque coupe, comme un menu de création d'avatar. */
+    private void hairTiles() {
+        lookTiles(FaceBuilder.HAIR_NAMES, 0, () -> data.hairStyle, i -> data.hairStyle = i, (d, i) -> d.hairStyle = i, 200f, 1f, 0);
+    }
+
+    /**
+     * Vignettes : la tête du perso avec chaque variante appliquée. {@code kind} sépare les textures en cache,
+     * {@code focus} : 0 tête entière, 1 yeux, 2 bouche.
+     */
+    private void lookTiles(String[] names, int kind, IntSupplier sel, IntConsumer set,
+                           java.util.function.ObjIntConsumer<CharacterData> apply, float yaw, float zoom, int focus) {
+        int s = 46, per = Math.max(1, (cw + 4) / (s + 4));
+        for (int i = 0; i < names.length; i++) {
+            int v = i;
+            add(new LookTile(cx + (i % per) * (s + 4), y + (i / per) * (s + 4), s, names[i], () -> {
+                CharacterData d = data.copy();
+                apply.accept(d, v);
+                return d;
+            }, kind * 64L + v, yaw, zoom, focus, () -> sel.getAsInt() == v, () -> set.accept(v)));
+        }
+        y += ((names.length + per - 1) / per) * (s + 4) + 2;
+    }
+
+    private static class LookTile extends AbstractButton {
+        private final java.util.function.Supplier<CharacterData> look;
+        private final long slot;
+        private final float yaw, zoom;
+        private final int focus;
+        private final BooleanSupplier selected;
+        private final Runnable action;
+
+        LookTile(int x, int y, int s, String name, java.util.function.Supplier<CharacterData> look, long slot, float yaw, float zoom, int focus,
+                 BooleanSupplier selected, Runnable action) {
+            super(x, y, s, s, Component.literal(name));
+            this.look = look; this.slot = slot; this.yaw = yaw; this.zoom = zoom; this.focus = focus;
+            this.selected = selected; this.action = action;
+            setTooltip(net.minecraft.client.gui.components.Tooltip.create(getMessage()));
+        }
+
+        @Override public void onPress() { action.run(); }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+            int x = getX(), y = getY(), s = width;
+            boolean sel = selected.getAsBoolean(), hov = isHoveredOrFocused();
+            Ui.frame(g, x, y, s, s, Ui.CARD, sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
+            if (sel) Ui.frame(g, x + 1, y + 1, s - 2, s - 2, 0, Ui.ACCENT);
+            g.enableScissor(x + 2, y + 2, x + s - 2, y + s - 2);
+            HeadPreview.render(g, x + s / 2f, y + s / 2f + 2, s * 0.62f * zoom, look.get(), slot, yaw, focus);
+            g.disableScissor();
+        }
+
+        @Override protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }
+    }
+
     private static class Swatch extends AbstractButton {
         private final int color;
         private final BooleanSupplier selected;

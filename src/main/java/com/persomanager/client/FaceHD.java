@@ -30,8 +30,7 @@ final class FaceHD {
         }
         // Face avant : origine (8,8) en 64 -> (32,32) ; joues, ombre sous les yeux et du nez
         int fx = 8 * S, fy = 8 * S;
-        int er = 3 + d.eyeY;
-        float eyeCy = (er + 0.5f) * S, mouthCy = Math.min(7.6f, 5.5f + 0.5f * d.mouthY) * S;
+        float eyeCy = (3.5f + 0.25f * d.eyeY) * S, mouthCy = Math.min(7.6f, 5.5f + 0.5f * d.mouthY) * S;
         for (int y = 0; y < 8 * S; y++) for (int x = 0; x < 8 * S; x++) {
             float cx = x + 0.5f - 4 * S;
             float side = Math.abs(cx) / (4f * S);
@@ -54,29 +53,30 @@ final class FaceHD {
         }
 
         // 3. Traits du visage (jamais sur les cheveux)
-        int lw = d.eyeGap == 0 ? 1 : 0;
-        float lex = (lw + 1f) * S, rex = (8 - lw - 1f) * S;          // centres des yeux
-        for (float ex : new float[]{lex, rex}) eye(fx, fy, ex, eyeCy, d, tone);
+        float half = 5.5f + 0.9f * d.eyeGap;                          // demi-écart entre les centres des yeux (px HD)
+        float lex = 4 * S - half, rex = 4 * S + half;
+        eye(fx, fy, lex, eyeCy, d, tone, -1); eye(fx, fy, rex, eyeCy, d, tone, 1);
         int bc = FaceBuilder.mul(hair, 0.8f);
         for (int i = 0; i < 2; i++) {
             float ex = i == 0 ? lex : rex, dir = i == 0 ? -1 : 1;
             float th = d.brows == 1 ? 1.6f : d.brows == 2 ? 1.1f : d.female() ? 0.75f : 1.05f;
             for (float t = -1; t <= 1; t += 0.02f) {
-                float bx = ex + t * 4.2f;
+                float bx = ex + t * 3.6f;
                 float arch = d.brows == 2 ? 1.6f * (1 - t * t) : 0.7f * (1 - t * t);
-                float by = eyeCy - 4.6f - arch + (t * dir > 0 ? 0.3f : 0) ;
+                float by = eyeCy - 3.9f - arch + (t * dir > 0 ? 0.3f : 0) ;
                 float w = th * (0.6f + 0.4f * (1 - Math.abs(t + dir * 0.3f)));
                 disc(fx, fy, bx, by, Math.max(0.45f, w * 0.5f), bc, 0.85f);
             }
         }
         // nez : narines
         float ny = mouthCy - 3.2f;
-        disc(fx, fy, 4 * S - 1.4f, ny, 0.6f, FaceBuilder.mul(tone, 0.55f), 0.8f);
-        disc(fx, fy, 4 * S + 1.4f, ny, 0.6f, FaceBuilder.mul(tone, 0.55f), 0.8f);
+        disc(fx, fy, 4 * S, ny + 0.3f, 1.6f, FaceBuilder.mul(tone, 0.8f), 0.35f);
+        disc(fx, fy, 4 * S - 1.2f, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), 0.45f);
+        disc(fx, fy, 4 * S + 1.2f, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), 0.45f);
         mouth(fx, fy, mouthCy, d, tone);
         if (d.marks == 1) for (int i = 0; i < 18; i++) {
             float px = 2 + hash(i, 7) * 28, py = eyeCy + 2 + hash(7, i) * 6;
-            disc(fx, fy, px, py, 0.4f, FaceBuilder.mul(tone, 0.72f), 0.7f);
+            disc(fx, fy, px, py, 0.4f, FaceBuilder.mul(tone, 0.78f), 0.35f);
         }
         if (d.marks == 2) disc(fx, fy, 6.5f * S, mouthCy, 0.8f, 0x3A2418, 1f);
 
@@ -103,34 +103,47 @@ final class FaceHD {
         return r;
     }
 
-    private static void eye(int fx, int fy, float cx, float cy, CharacterData d, int tone) {
-        int lid = FaceBuilder.mul(tone, 0.42f);
+    /** side = -1 œil gauche de l'image, 1 droit (pour les yeux tombants). */
+    private static void eye(int fx, int fy, float cx, float cy, CharacterData d, int tone, int side) {
+        int lid = FaceBuilder.mul(tone, 0.42f), sh = d.eyeShape;
+        float rx = sh == 1 ? 2.5f : sh == 2 ? 3.3f : 3.1f, ry = sh == 1 ? 2.1f : sh == 2 ? 1.0f : 1.55f;
         for (int y = (int) (cy - 3); y <= cy + 3; y++) for (int x = (int) (cx - 5); x <= cx + 5; x++) {
-            float dx = (x + 0.5f - cx) / 3.6f, dy = (y + 0.5f - cy) / 1.9f;
+            float tilt = sh == 3 ? (x + 0.5f - cx) * side * 0.22f : 0f;      // coin extérieur plus bas
+            float dx = (x + 0.5f - cx) / rx, dy = (y + 0.5f - cy - tilt) / ry;
             float e = dx * dx + dy * dy;
-            if (e > 1.3f) continue;
+            if (e > 1.25f || e > 1f && dy > 0) continue;                 // trait de paupière seulement en haut
             int c;
             float ir = (float) Math.hypot(x + 0.5f - cx, y + 0.5f - cy);
             if (e <= 1f) {
-                if (ir < 0.75f) c = 0x101010;
-                else if (ir < 1.9f) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.45f ? 0.45f : 0.1f);
-                else c = dy < -0.4f ? 0xD8D2CC : 0xF2EEEA;
+                if (ir < 0.6f) c = 0x141414;
+                else if (ir < 1.55f) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.2f ? 0.35f : 0.05f);
+                else c = dy < -0.45f ? 0xDCD6D0 : 0xF0ECE8;
                 if (Math.abs(x + 0.5f - (cx - 0.7f)) < 0.5f && Math.abs(y + 0.5f - (cy - 0.6f)) < 0.5f) c = 0xFFFFFF;
-            } else c = dy < 0 ? lid : FaceBuilder.mul(tone, 0.8f);
-            plot(fx, fy, x, y, c, 1f);
+            } else c = lid;
+            if (sh == 5 && e <= 1f && dy < -0.05f) c = dy > -0.35f ? lid : FaceBuilder.mul(tone, 0.82f); // paupière mi-close
+            plot(fx, fy, x, y, c, e > 1f ? 0.75f : 1f);
         }
-        if (d.female()) for (int i = -2; i <= 2; i++) plot(fx, fy, (int) (cx + i * 1.6f), (int) (cy - 2.6f), lid, 1f);
+        if (sh == 4) for (int i = -2; i <= 2; i++) {                        // grands cils
+            plot(fx, fy, (int) (cx + i * 1.4f), (int) (cy - ry - 1.2f), lid, 1f);
+            plot(fx, fy, (int) (cx + i * 1.4f + side * 0.6f), (int) (cy - ry - 2.0f), lid, 0.7f);
+        }
+        if (d.female()) for (int i = -2; i <= 2; i++) plot(fx, fy, (int) (cx + i * 1.6f), (int) (cy - 2.1f), lid, 0.8f);
     }
 
     private static void mouth(int fx, int fy, float cy, CharacterData d, int tone) {
         int lip = FaceBuilder.mix(FaceBuilder.mul(tone, 0.78f), 0xB0474A, 0.35f);
         int line = FaceBuilder.mul(tone, 0.45f);
-        float half = d.mouth == 2 ? 5.5f : 4.4f, cx = 4 * S;
-        if (d.mouth == 3) lip = 0xB0303A;
+        int m = d.mouth;
+        float half = m == 2 ? 5.5f : m == 4 ? 2.6f : m == 5 ? 4.0f : 4.4f, cx = 4 * S;
+        if (m == 3) lip = 0xB0303A;
+        if (m == 6) lip = FaceBuilder.mix(lip, 0xC85A6A, 0.4f);
         for (float t = -1; t <= 1; t += 0.02f) {
             float x = cx + t * half;
-            float curve = d.mouth == 1 || d.mouth == 2 ? -1.3f * t * t : 0.2f * t * t;
+            float curve = m == 1 || m == 2 ? -1.3f * t * t : m == 7 ? -1.6f * Math.max(0, t) * t : 0.2f * t * t;
             float up = 0.9f * (1 - t * t * 0.6f), lo = 1.3f * (1 - t * t * 0.7f);
+            if (m == 4) { up = 1.2f * (1 - t * t * 0.5f); lo = 1.5f * (1 - t * t * 0.6f); }
+            if (m == 5) { up = 0.4f; lo = 0.55f * (1 - t * t * 0.5f); }
+            if (m == 6) { up = 1.3f * (1 - t * t * 0.5f); lo = 1.9f * (1 - t * t * 0.6f); }
             if (d.mouth == 2) { lo = 2.2f * (1 - t * t); }
             for (float v = -up; v <= lo; v += 0.25f) {
                 int c = v < -0.2f ? FaceBuilder.mul(lip, 0.88f) : v < 0.25f ? line : FaceBuilder.mul(lip, 1.08f);

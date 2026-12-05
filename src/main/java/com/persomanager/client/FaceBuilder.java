@@ -13,9 +13,10 @@ import java.util.Random;
 final class FaceBuilder {
     private FaceBuilder() {}
 
-    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué"};
+    static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué", "Frange côté", "Carré", "Afro", "Ondulé", "Couettes", "Undercut", "Mulet"};
     static final String[] BROW_NAMES = {"Fins", "Épais", "Arqués"};
-    static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres"};
+    static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres", "Moue", "Fine", "Pulpeuse", "En coin"};
+    static final String[] EYE_NAMES = {"Amande", "Rondes", "Fines", "Tombantes", "Grands cils", "Mi-closes"};
     static final String[] BEARD_NAMES = {"Aucune", "Naissante", "Moustache", "Barbe"};
     static final String[] MARK_NAMES = {"Aucun", "Taches de rousseur", "Grain de beauté"};
 
@@ -43,14 +44,14 @@ final class FaceBuilder {
         img.fillRect(32, 0, 32, 16, 0);   // couche chapeau vide
         kind = 2;
 
-        int er = 3 + d.eyeY;                 // rangée des yeux (3..5)
+        int er = Math.min(5, 3 + (int) (d.eyeY * 0.25f + 0.5f)); // rangée des yeux (3..5) ; position fine en HD
         int mr = Math.max(er + 1, Math.min(7, (int) Math.floor(5 + 0.5f * d.mouthY))); // bouche (redessinée en HD par FaceHD)
         // Joues et nez (ombres légères)
         front(3, er + 1, mul(tone, 0.9f)); front(4, er + 1, mul(tone, 0.86f));
         if (d.female()) { front(1, er + 1, mix(tone, 0xE88A8A, 0.18f)); front(6, er + 1, mix(tone, 0xE88A8A, 0.18f)); }
 
         // Yeux
-        int lw = d.eyeGap == 0 ? 1 : 0, li = lw + 1, ri = 7 - li, rw = 7 - lw;
+        int lw = d.eyeGap <= 3 ? 1 : 0, li = lw + 1, ri = 7 - li, rw = 7 - lw;
         front(lw, er, 0xF4F4F4); front(li, er, d.eyeColor);
         front(ri, er, d.eyeColor); front(rw, er, 0xF4F4F4);
         if (d.female()) { front(lw, er - 1, mul(tone, 0.55f)); front(rw, er - 1, mul(tone, 0.55f)); } // cils
@@ -102,7 +103,8 @@ final class FaceBuilder {
     private static void hairStyle(int st) {
         if (st == 0) return;
         if (st == 10) { hairStyle(1); for (int y = 1; y < 4; y++) for (int i = 0; i < 8; i++) { side(true, i, y, mixPx(0.45f)); side(false, i, y, mixPx(0.45f)); } return; } // dégradé : côtés courts
-        if (st >= 9) st = st == 11 ? 5 : st == 9 ? 7 : 1;          // queue de cheval, tresses, plaqué
+        if (st == 18) { hairStyle(10); return; }                     // undercut : comme le dégradé
+        if (st >= 9) st = switch (st) { case 11, 13, 16, 17 -> 5; case 9 -> 7; case 14, 19 -> 4; case 15 -> 6; default -> 1; };
         if (st == 8) { // crête
             for (int y = 0; y < 8; y++) { top(3, y); top(4, y); hat(8 + 3, y, hairPx()); hat(8 + 4, y, hairPx()); }
             front(3, 0, hairPx()); front(4, 0, hairPx());

@@ -69,8 +69,8 @@ public final class PersoApi {
         d.eyeColor = EYES[r.nextInt(EYES.length)];
         int[] hs = female ? HAIR_F : HAIR_M;
         d.hairStyle = hs[r.nextInt(hs.length)];
-        d.eyeY = r.nextInt(2);
-        d.eyeGap = r.nextInt(2);
+        d.eyeY = 2 + r.nextInt(5);
+        d.eyeGap = 1 + r.nextInt(4);
         d.brows = r.nextInt(CharacterData.BROWS);
         d.mouth = r.nextInt(CharacterData.MOUTHS);
         d.beard = female ? 0 : r.nextInt(CharacterData.BEARDS);

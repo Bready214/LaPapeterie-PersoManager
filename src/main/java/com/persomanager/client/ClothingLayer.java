@@ -126,8 +126,8 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + file + ".png");
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);
-            if (slot == ClothingSlot.TOP && female) {
-                Bust.render(parent.body, pd.bust, INFLATE[1] * 0.7f, ps, vc, light, overlay);
+            if (slot == ClothingSlot.TOP && female && pd.bust > 0.1f) { // collée à la poitrine (petite marge) : le haut et son logo suivent le relief
+                Bust.render(parent.body, pd.bust, 0.14f, ps, vc, light, overlay);
             }
 
             // Volumes en relief, teintés sur une texture de tissu neutre

@@ -95,10 +95,19 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             for (int i = 0; i < n; i++) {
                 float z = z0 + i * (4.7f - z0) / n, d = (4.7f - z0) / n + 0.05f;
                 float l = len + rnd(-jag, jag) + (i * 0.35f);
+                if (z + d < 2.6f) l = Math.min(l, 8.3f + rnd(0f, 0.4f)); // au-dessus de l'épaule : jusqu'au cou
                 box(x + rnd(-0.08f, 0.08f), -8f, z, 0.6f, l, d, rnd(0.84f, 1.02f));
             }
             if (frontLock) // mèche qui tombe devant l'épaule
-                box(sx < 0 ? -4.6f : 3.0f, -1.5f, -4.8f + 0.9f, 1.6f, len - 4f + rnd(0, 1.5f), 0.7f, 1f);
+                box(sx < 0 ? -3.9f : 2.3f, -0.6f, -3.3f, 1.6f, len - 4.5f + rnd(0, 1.5f), 0.7f, 1f);
+        }
+
+        /** Frange balayée sur le côté (dir = 1 vers la droite du perso). */
+        void sweep(int dir) {
+            for (int i = 0; i < 9; i++) {
+                float x = -4.6f + i * 9.2f / 9, t = dir > 0 ? i / 8f : 1 - i / 8f;
+                box(x, -8.2f, -4.85f, 9.2f / 9 + 0.05f, 0.8f + 3.2f * t + rnd(-0.3f, 0.3f), 0.5f, 1f);
+            }
         }
 
         /** Frange irrégulière sur le front. */
@@ -109,9 +118,24 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             }
         }
 
+        /** Masse de boucles : {@code top} sur le dessus, {@code ring} autour ; {@code out} = éloignement du crâne, {@code low} = bas des côtés. */
+        void curls(int top, int ring, float out, float low, float s0, float s1) {
+            for (int i = 0; i < top; i++) {
+                float a = rnd(0, (float) (Math.PI * 2)), rr = rnd(0, 4.2f);
+                curl((float) Math.cos(a) * rr, -8.7f - out * 0.6f + rnd(-0.3f, 0.2f), (float) Math.sin(a) * rr, rnd(s0, s1));
+            }
+            for (int i = 0; i < ring; i++) { // pas devant le visage
+                float a = rnd((float) (-Math.PI * 0.15), (float) (Math.PI * 1.15));
+                float cx = (float) Math.cos(a), cz = (float) Math.sin(a), k = Math.max(Math.abs(cx), Math.abs(cz));
+                float rad = HAT_R - 0.2f + rnd(0.1f, out);
+                float y = rnd(-8.3f, cz > 0.4f ? low + 1.5f : low);
+                curl(cx / k * rad, y, cz / k * rad, rnd(s0, s1));
+            }
+        }
+
         /** Boucle : touffe inclinée sur un point de la coiffure. */
         void curl(float x, float y, float z, float s) {
-            raw(y - s / 2, x - s / 2, y - s / 2, z - s / 2, s, s * rnd(0.85f, 1.3f), s, rnd(-0.6f, 0.6f), rnd(-0.8f, 0.8f), rnd(-0.6f, 0.6f), rnd(0.78f, 1.08f));
+            raw(y - s / 2, x - s / 2, y - s / 2, z - s / 2, s, s * rnd(0.85f, 1.2f), s, rnd(-0.35f, 0.35f), rnd(-0.6f, 0.6f), rnd(-0.35f, 0.35f), rnd(0.82f, 1.06f));
         }
     }
 
@@ -140,17 +164,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         // 6 bouclé : une masse de boucles autour de la tête et sur la nuque
         { B b = new B(66);
             b.cap();
-            for (int i = 0; i < 26; i++) { // dessus
-                float a = b.rnd(0, (float) (Math.PI * 2)), rr = b.rnd(0, 4.6f);
-                b.curl((float) Math.cos(a) * rr, -9.1f + b.rnd(-0.4f, 0.3f), (float) Math.sin(a) * rr, b.rnd(1.6f, 2.3f));
-            }
-            for (int i = 0; i < 46; i++) { // pourtour, jusqu'au menton sur les côtés et sous la nuque derrière
-                float a = b.rnd((float) (-Math.PI * 0.12), (float) (Math.PI * 1.12));
-                float cx = (float) Math.cos(a), cz = (float) Math.sin(a);
-                float rad = HAT_R + b.rnd(0.5f, 1.2f), k = Math.max(Math.abs(cx), Math.abs(cz));
-                float y = b.rnd(-8.4f, cz > 0.5f ? 2.2f : -0.5f);
-                b.curl(cx / k * rad, y, cz / k * rad, b.rnd(1.6f, 2.4f));
-            }
+            b.curls(40, 70, 0.6f, -1.2f, 1.2f, 1.7f);
             STYLES.add(b.out); }
         // 7 chignon : cheveux tirés + chignon rond et élastique
         { B b = new B(77); b.cap();
@@ -197,6 +211,39 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             b.box(-4.6f, -8.4f, 4.45f, 9.2f, 6.0f, 0.5f, 0.92f);
             b.raw(-12f, -4.5f, -9.2f, -4.9f, 9.0f, 0.9f, 3.0f, -0.25f, 0, 0, 1.04f);           // volume au-dessus du front
             STYLES.add(b.out); }
+        // 13 long, frange sur le côté : mèche oblique sur le front, les cheveux tombent quand même
+        { B b = new B(1313); b.cap(); b.sweep(1);
+            b.side(-1, -3.6f, 11f, 1f, true); b.side(1, -3.6f, 11f, 1f, false); b.back(16f, 1.4f);
+            STYLES.add(b.out); }
+        // 14 carré plongeant : court derrière, plus long devant
+        { B b = new B(1414); b.cap(); b.fringe(1.0f, 0.3f);
+            b.side(-1, -4.3f, 8.0f, 0.3f, false); b.side(1, -4.3f, 8.0f, 0.3f, false); b.back(6.0f, 0.3f);
+            STYLES.add(b.out); }
+        // 15 afro : grosse masse ronde de petites boucles
+        { B b = new B(1515); b.cap(); b.curls(60, 90, 2.2f, -2.5f, 1.4f, 2.0f); STYLES.add(b.out); }
+        // 16 ondulé : long, mèches légèrement décalées
+        { B b = new B(1616); b.cap(); b.fringe(1.2f, 0.6f);
+            b.side(-1, -3.8f, 10f, 1.4f, false); b.side(1, -3.8f, 10f, 1.4f, false); b.back(14f, 2.2f);
+            b.curls(0, 24, 0.5f, -2f, 1.0f, 1.4f);
+            STYLES.add(b.out); }
+        // 17 couettes : deux queues sur les côtés
+        { B b = new B(1717); b.cap(); b.fringe(1.4f, 0.4f);
+            b.box(-4.6f, -8.4f, 4.45f, 9.2f, 6.0f, 0.4f, 0.9f);
+            for (int sx = -1; sx <= 1; sx += 2) {
+                b.raw(-12f, sx * 5.0f - 0.7f, -6.2f, 1.2f, 1.4f, 1.4f, 1.4f, 0, 0, 0, 0.55f);
+                for (int i = 0; i < 4; i++) b.raw(-12f, sx * (5.4f + i * 0.25f) - 1.0f, -5.4f + i * 1.7f, 0.9f, 2.0f - i * 0.2f, 1.9f, 2.0f - i * 0.2f, 0, 0, sx * 0.15f, b.rnd(0.9f, 1.04f));
+            }
+            STYLES.add(b.out); }
+        // 18 undercut : côtés rasés, long dessus rabattu sur un côté
+        { B b = new B(1818); b.cap();
+            b.raw(-12f, -4.4f, -9.6f, -4.9f, 8.8f, 1.2f, 9.2f, 0, 0, -0.08f, 1.04f);
+            b.raw(-12f, 3.2f, -8.9f, -4.9f, 1.6f, 3.0f, 9.0f, 0, 0, 0.35f, 0.98f);
+            STYLES.add(b.out); }
+        // 19 mulet : court devant et sur les côtés, long sur la nuque
+        { B b = new B(1919); b.cap(); b.fringe(1.0f, 0.4f);
+            b.box(-4.85f, -8.4f, -3.8f, 0.4f, 3.6f, 8.4f, 0.92f); b.box(4.45f, -8.4f, -3.8f, 0.4f, 3.6f, 8.4f, 0.92f);
+            b.back(11f, 1.2f);
+            STYLES.add(b.out); }
     }
 
     private static final java.util.Map<String, Float> HAT_BOTTOM = new java.util.HashMap<>();
@@ -236,15 +283,20 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
 
         M m = getParentModel();
         if (!m.head.visible) return;
-        int c = d.hairColor < 0 ? 0x3B2A20 : d.hairColor;
+        draw(ps, buffers, light, LivingEntityRenderer.getOverlayCoords(p, 0f), m.head, d.hairStyle, d.hairColor, cut);
+    }
+
+    /** Dessine la coiffure {@code style} accrochée à {@code head} (aussi utilisé par les vignettes du menu des coupes). */
+    static void draw(PoseStack ps, MultiBufferSource buffers, int light, int overlay, ModelPart head, int style, int color, float cut) {
+        if (style <= 0 || style >= STYLES.size()) return;
+        int c = color < 0 ? 0x3B2A20 : color;
         float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEX));
-        int overlay = LivingEntityRenderer.getOverlayCoords(p, 0f);
-        for (Piece pc : STYLES.get(d.hairStyle)) {
+        for (Piece pc : STYLES.get(style)) {
             if (pc.yTop < cut) continue;
             ModelPart part = pc.part;
-            part.copyFrom(m.head);
-            part.xScale = m.head.xScale; part.yScale = m.head.yScale; part.zScale = m.head.zScale;
+            part.copyFrom(head);
+            part.xScale = head.xScale; part.yScale = head.yScale; part.zScale = head.zScale;
             float k = pc.shade;
             part.render(ps, vc, light, overlay, Math.min(1, r * k), Math.min(1, g * k), Math.min(1, b * k), 1f);
         }

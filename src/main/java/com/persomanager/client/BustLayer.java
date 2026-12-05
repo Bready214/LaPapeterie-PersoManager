@@ -21,7 +21,7 @@ public class BustLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
                        float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
         if (p.isInvisible()) return;
         CharacterData d = CharacterStore.of(p);
-        if (d == null || !d.female()) return;
+        if (d == null || !d.female() || d.bust <= 0.1f) return;
         M m = getParentModel();
         if (!m.body.visible) return;
         // même type de rendu que le corps : la texture générée du personnage est substituée par TintedBuffers

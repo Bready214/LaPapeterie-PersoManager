@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.6.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.7.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -27,7 +27,15 @@
 
 ## ✨ Fonctionnalités
 
-### 🆕 Nouveautés 1.6.0
+### 🆕 Nouveautés 1.7.0
+
+- **Tous les vêtements redessinés en 512x512** d'après leur coupe (col, manches, boutons, fermeture, poches, coutures, lacets, semelles), puis réduits en 256, 128, 64 et 32 (plus de 16x16).
+- Robe et bonnet tournesol, 5 crop tops, nouvelles pièces de marque fictives ; baskets Volta noires corrigées.
+- Nez (forme et hauteur), nouveaux yeux et bouches, taille de la bouche, 4 nouvelles coiffures.
+- Compatible Smooth Player Animations : tenues et cheveux suivent le corps et la tête ; une tête réduite n'est plus dessinée en double.
+- Visage toujours personnalisé, toujours en sous-vêtements : options « Tête de mon skin » et « Nu » retirées.
+
+### Nouveautés 1.6.0
 
 - **Tenues Réaliste refaites de zéro** (512x512) : vraie matière (jean, maille, polaire, cuir, doudoune matelassée), plis, coutures, boutons cousus. Les niveaux inférieurs sont réduits depuis cette version ; le 64x64 reste celui d'origine.
 - **15 tenues de marque** et 16 nouveaux coloris. Les marques sont fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain) ; plus la qualité monte, plus le logo est détaillé.

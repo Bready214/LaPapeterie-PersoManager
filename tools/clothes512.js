@@ -140,7 +140,7 @@ function topPainter(kind, o) {
             return c;
         }
         // bras
-        if (f === 'BOT') return null;
+        if (!/arm/.test(part) || f === 'BOT') return null;
         if (sleeve <= 0) return null;
         if (f === 'T') return c;
         if (ly > sleeve) return null;

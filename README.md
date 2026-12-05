@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
-![Version](https://img.shields.io/badge/version-1.4.0-6C5CE7)
+![Version](https://img.shields.io/badge/version-1.5.0-6C5CE7)
 ![Licence](https://img.shields.io/badge/licence-All%20Rights%20Reserved-lightgrey)
 
 </div>
@@ -27,7 +27,12 @@
 
 ## ✨ Fonctionnalités
 
-### 🆕 Nouveautés 1.4.0
+### 🆕 Nouveautés 1.5.0
+- **16 nouvelles tenues** : sweats vert sapin et bleu ciel, t-shirts rouge et moutarde, polo bordeaux, doudoune bleue, manteau gris anthracite, robes bleu nuit et émeraude, chinos marine et olive, jogging bleu, jupe noire, bonnet jaune, casquettes verte et beige (106 vêtements).
+- **Vêtements à chaque niveau de qualité** (avec La Papeterie - Qualité) : de 32x32 en Très basse (jamais moins) à 512x512 en Ultra et Réaliste, avec la matière du tissu (jean sergé, maille côtelée, cuir, doudoune matelassée, coton) et des coutures nettes.
+- **Cheveux redessinés** : mèches fines et régulières qui ondulent, sans cassure entre les mèches, de 32x32 à 512x512.
+
+### Nouveautés 1.4.0
 - **Éditeur repensé et adaptatif** : onglets Infos, Morphologie, Visage, Peau et Tenue ; barre latérale ou onglets en haut selon la taille de la fenêtre, contenu qui défile à la molette, textes raccourcis proprement.
 - **Skin entièrement personnalisé** : garder la tête de son skin (cheveux recolorables) ou tout créer — coupe, couleur des cheveux et des yeux, hauteur et écart des yeux, sourcils, bouche, barbe, taches de rousseur ou grain de beauté.
 - **Coiffures en relief 3D**, mèche par mèche avec des pointes irrégulières : court, frange, mi-long, long jusqu'au milieu du dos, bouclé, chignon, crête. Sous un chapeau, seule la partie couverte disparaît, les mèches ressortent dessous.
@@ -53,7 +58,7 @@
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_persomanager-1.4.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_persomanager-1.5.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/` sur le serveur et les clients.
 4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
 

@@ -179,11 +179,12 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()
                     .open(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + k + ".png"));
                  var img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
-                int sc = img.getWidth() / 64, last = -1;
+                float sc = img.getWidth() / 64f; // 32 px (qualité Très basse) à 512 px
+                int last = -1, w = Math.round(32 * sc), rows = Math.max(1, Math.round(sc));
                 for (int row = 0; row < 8; row++)
-                    for (int x = 0; x < 32 * sc && last < row; x++)
-                        for (int sy = 0; sy < sc; sy++)
-                            if ((img.getPixelRGBA(x, (8 + row) * sc + sy) >>> 24) > 40) { last = row; break; }
+                    for (int x = 0; x < w && last < row; x++)
+                        for (int sy = 0; sy < rows; sy++)
+                            if ((img.getPixelRGBA(x, (int) ((8 + row) * sc) + sy) >>> 24) > 40) { last = row; break; }
                 return last < 0 ? -99f : -8f + last + 1f;
             } catch (Exception e) {
                 return 0.5f;

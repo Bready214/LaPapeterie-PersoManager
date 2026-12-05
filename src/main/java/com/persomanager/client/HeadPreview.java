@@ -42,15 +42,15 @@ final class HeadPreview {
         ps.mulPose(Axis.ZP.rotationDegrees(180));
         ps.scale(-1, -1, 1);                         // repère des modèles (y vers le bas)
         ps.mulPose(Axis.XP.rotationDegrees(focus == 0 ? -10 : 0));
-        ps.mulPose(Axis.YP.rotationDegrees(yaw));     // 180 = de face, 200 = trois quarts
-        float fy = focus == 1 ? 3.5f + 0.25f * d.eyeY : focus == 2 ? Math.min(7.6f, 5.5f + 0.5f * d.mouthY) : 4f;
+        ps.mulPose(Axis.YP.rotationDegrees(yaw));     // 0 = de face, 25 = trois quarts
+        float fy = focus == 3 ? (3.5f + 0.25f * d.eyeY + Math.min(7.6f, 5.5f + 0.5f * d.mouthY)) / 2 : focus == 1 ? 3.5f + 0.25f * d.eyeY : focus == 2 ? Math.min(7.6f, 5.5f + 0.5f * d.mouthY) : 4f;
         ps.translate(0, (8 - fy) / 16f, 0);           // point regardé au centre de la vignette
         Lighting.setupForEntityInInventory();
         MultiBufferSource.BufferSource buf = g.bufferSource();
         int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;
         head.render(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), light, ov);
         hat.render(ps, buf.getBuffer(RenderType.entityTranslucent(tex)), light, ov);
-        HairLayer.draw(ps, buf, light, ov, head, style, d.hairColor, -99f);
+        if (focus == 0) HairLayer.draw(ps, buf, light, ov, head, style, d.hairColor, -99f); // gros plans : sans la coiffure 3D qui cache le visage
         buf.endBatch();
         Lighting.setupFor3DItems();
         ps.popPose();

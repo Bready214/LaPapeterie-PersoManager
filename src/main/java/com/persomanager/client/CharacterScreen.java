@@ -63,6 +63,8 @@ public class CharacterScreen extends Screen {
     private Page page = Page.INFOS;
     private String error = "";
     private float yaw = -25f;
+    /** Zoom de l'aperçu (molette dessus) ; null = automatique (gros plan sur la page Visage). */
+    private Float zoom;
     private boolean rotating;
     private Slider red, green, blue;
     private String pass2 = "";
@@ -360,18 +362,21 @@ public class CharacterScreen extends Screen {
         section("Couleur des cheveux");
         swatches(HAIR, () -> data.hairColor, c -> data.hairColor = c);
         section("Yeux");
-        lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 180f, 1.6f, 1);
+        lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 0f, 2.6f, 1);
+        lookTiles(new String[]{"Très petits", "Petits", "Normaux", "Grands", "Très grands"}, 5, () -> data.eyeSize, i -> data.eyeSize = i, (d, i) -> d.eyeSize = i, 0f, 2.6f, 1);
         swatches(EYES, () -> data.eyeColor, c -> data.eyeColor = c);
         y += 2;
         slider("Hauteur des yeux", 0, 8, data.eyeY, v -> data.eyeY = Math.round(v), v -> Math.round(v) + 1 + " / 9");
         slider("Écart des yeux", 0, 6, data.eyeGap, v -> data.eyeGap = Math.round(v), v -> Math.round(v) + 1 + " / 7");
         section("Sourcils");
-        lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 180f, 1.6f, 1);
+        lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 2.6f, 1);
+        section("Nez");
+        lookTiles(new String[]{"Discret", "Normal", "Large", "Retroussé"}, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
         section("Bouche");
-        lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 180f, 1.6f, 2);
+        lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 0f, 2.6f, 2);
         slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
         section("Barbe");
-        lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 200f, 1f, 0);
+        lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1f, 0);
         section("Signes particuliers");
         chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i);
     }
@@ -568,6 +573,10 @@ public class CharacterScreen extends Screen {
             int avail = floorY - top - 34;
             int scale = (int) Mth.clamp(avail / (1.95f * Math.max(0.9f, data.height)), 12, 80);
             scale = Math.min(scale, (int) (pw / 1.4f));
+            float z = zoom != null ? zoom : page == Page.VISAGE ? 3.2f : 1f;
+            // on garde le haut de la tête au même endroit : le corps descend sous le cadre
+            int feet = floorY + Math.round((z - 1) * scale * 1.85f * data.height);
+            scale = Math.round(scale * z);
             float bodyRot = p.yBodyRot, yRot = p.getYRot(), xRot = p.getXRot(), headO = p.yHeadRotO, head = p.yHeadRot;
             Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
             Quaternionf cam = new Quaternionf().rotateX((float) Math.toRadians(-8));
@@ -578,12 +587,12 @@ public class CharacterScreen extends Screen {
             p.yHeadRot = p.getYRot();
             p.yHeadRotO = p.getYRot();
             g.enableScissor(px + 1, top + 30, px + pw - 1, floorY + 4);
-            InventoryScreen.renderEntityInInventory(g, midX, floorY, scale, pose, cam, p);
+            InventoryScreen.renderEntityInInventory(g, midX, feet, scale, pose, cam, p);
             g.disableScissor();
             p.yBodyRot = bodyRot; p.setYRot(yRot); p.setXRot(xRot); p.yHeadRotO = headO; p.yHeadRot = head;
         }
         if (!compact) {
-            g.drawCenteredString(font, Ui.fit(font, "◀  glisse pour tourner  ▶", pw - 8), midX, bottom - 30, 0xFF5C6372);
+            g.drawCenteredString(font, Ui.fit(font, "glisse : tourner · molette : zoom", pw - 8), midX, bottom - 30, 0xFF5C6372);
             if (firstTime) g.drawCenteredString(font, Ui.fit(font, "Modifiable ensuite par un admin", pw - 8), midX, bottom - 16, 0xFF5C6372);
         }
     }
@@ -610,6 +619,11 @@ public class CharacterScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
+        if (mx >= px && mx < px + pw && my >= top && my < bottom) {
+            float z = zoom != null ? zoom : page == Page.VISAGE ? 3.2f : 1f;
+            zoom = Mth.clamp(z + (float) delta * 0.25f, 1f, 4f);
+            return true;
+        }
         if (mx >= cx - 8 && mx < cx + cw + 8 && my >= viewTop && my < bottom) {
             int max = Math.max(0, contentHeight - (viewBottom - viewTop));
             int ns = Mth.clamp(scroll - (int) (delta * 18), 0, max);
@@ -708,7 +722,7 @@ public class CharacterScreen extends Screen {
     /** Pastille de couleur (-1 = couleur d'origine). */
     /** Grille de vignettes : la tête du perso avec chaque coupe, comme un menu de création d'avatar. */
     private void hairTiles() {
-        lookTiles(FaceBuilder.HAIR_NAMES, 0, () -> data.hairStyle, i -> data.hairStyle = i, (d, i) -> d.hairStyle = i, 200f, 1f, 0);
+        lookTiles(FaceBuilder.HAIR_NAMES, 0, () -> data.hairStyle, i -> data.hairStyle = i, (d, i) -> d.hairStyle = i, 25f, 1f, 0);
     }
 
     /**
@@ -754,7 +768,7 @@ public class CharacterScreen extends Screen {
             Ui.frame(g, x, y, s, s, Ui.CARD, sel ? Ui.ACCENT : hov ? Ui.MUTED : Ui.BORDER);
             if (sel) Ui.frame(g, x + 1, y + 1, s - 2, s - 2, 0, Ui.ACCENT);
             g.enableScissor(x + 2, y + 2, x + s - 2, y + s - 2);
-            HeadPreview.render(g, x + s / 2f, y + s / 2f + 2, s * 0.62f * zoom, look.get(), slot, yaw, focus);
+            HeadPreview.render(g, x + s / 2f, y + s / 2f, s * 0.62f * zoom, look.get(), slot, yaw, focus);
             g.disableScissor();
         }
 

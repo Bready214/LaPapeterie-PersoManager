@@ -70,9 +70,14 @@ final class FaceHD {
         }
         // nez : narines
         float ny = mouthCy - 3.2f;
-        disc(fx, fy, 4 * S, ny + 0.3f, 1.6f, FaceBuilder.mul(tone, 0.8f), 0.35f);
-        disc(fx, fy, 4 * S - 1.2f, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), 0.45f);
-        disc(fx, fy, 4 * S + 1.2f, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), 0.45f);
+        // nez : 0 discret, 1 normal, 2 large, 3 retroussé
+        float nw = d.nose == 0 ? 0.8f : d.nose == 2 ? 1.6f : 1.2f, na = d.nose == 0 ? 0.3f : 0.45f;
+        if (d.nose == 3) ny -= 0.6f;
+        for (float t = ny - (d.nose == 3 ? 3 : 5); t < ny - 1; t += 0.5f)         // arête, côté ombre
+            plot(fx, fy, (int) (4 * S + nw * 0.6f), (int) t, FaceBuilder.mul(tone, 0.86f), 0.25f);
+        disc(fx, fy, 4 * S, ny + 0.3f, 0.8f + nw * 0.7f, FaceBuilder.mul(tone, 0.8f), 0.35f);
+        disc(fx, fy, 4 * S - nw, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), na);
+        disc(fx, fy, 4 * S + nw, ny, 0.5f, FaceBuilder.mul(tone, 0.62f), na);
         mouth(fx, fy, mouthCy, d, tone);
         if (d.marks == 1) for (int i = 0; i < 18; i++) {
             float px = 2 + hash(i, 7) * 28, py = eyeCy + 2 + hash(7, i) * 6;
@@ -106,7 +111,8 @@ final class FaceHD {
     /** side = -1 œil gauche de l'image, 1 droit (pour les yeux tombants). */
     private static void eye(int fx, int fy, float cx, float cy, CharacterData d, int tone, int side) {
         int lid = FaceBuilder.mul(tone, 0.42f), sh = d.eyeShape;
-        float rx = sh == 1 ? 2.5f : sh == 2 ? 3.3f : 3.1f, ry = sh == 1 ? 2.1f : sh == 2 ? 1.0f : 1.55f;
+        float k = 0.76f + 0.12f * d.eyeSize;                                // taille des yeux
+        float rx = k * (sh == 1 ? 2.5f : sh == 2 ? 3.3f : 3.1f), ry = k * (sh == 1 ? 2.1f : sh == 2 ? 1.0f : 1.55f);
         for (int y = (int) (cy - 3); y <= cy + 3; y++) for (int x = (int) (cx - 5); x <= cx + 5; x++) {
             float tilt = sh == 3 ? (x + 0.5f - cx) * side * 0.22f : 0f;      // coin extérieur plus bas
             float dx = (x + 0.5f - cx) / rx, dy = (y + 0.5f - cy - tilt) / ry;
@@ -115,8 +121,8 @@ final class FaceHD {
             int c;
             float ir = (float) Math.hypot(x + 0.5f - cx, y + 0.5f - cy);
             if (e <= 1f) {
-                if (ir < 0.6f) c = 0x141414;
-                else if (ir < 1.55f) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.2f ? 0.35f : 0.05f);
+                if (ir < 0.6f * k) c = 0x141414;
+                else if (ir < 1.55f * k) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.2f * k ? 0.35f : 0.05f);
                 else c = dy < -0.45f ? 0xDCD6D0 : 0xF0ECE8;
                 if (Math.abs(x + 0.5f - (cx - 0.7f)) < 0.5f && Math.abs(y + 0.5f - (cy - 0.6f)) < 0.5f) c = 0xFFFFFF;
             } else c = lid;

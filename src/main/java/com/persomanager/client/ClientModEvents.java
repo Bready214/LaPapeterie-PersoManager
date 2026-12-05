@@ -24,6 +24,7 @@ public final class ClientModEvents {
     public static void onAddLayers(EntityRenderersEvent.AddLayers e) {
         for (String skin : e.getSkins()) {
             if (e.getSkin(skin) instanceof PlayerRenderer r) {
+                r.addLayer(new HeadLayer<>(r));
                 r.addLayer(new BustLayer(r));
                 r.addLayer(new HairLayer(r));
                 r.addLayer(new MouthLayer<>(r));

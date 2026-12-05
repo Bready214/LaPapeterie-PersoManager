@@ -66,9 +66,18 @@ public final class ClientEvents {
         }
     }
 
+    /**
+     * Un autre mod (MTR) remet l'échelle des parties à 1 pendant le rendu : la tête redimensionnée n'est donc pas
+     * dessinée par le modèle (skipDraw) mais par {@link HeadLayer}, qui applique l'échelle juste avant de la dessiner.
+     */
+    static float headScale = 1f;
+
     private static void scaleHead(PlayerModel<?> m, float s) {
+        headScale = s;
+        boolean own = Math.abs(s - 1f) > 0.001f;
         for (ModelPart part : new ModelPart[]{m.head, m.hat}) {
             part.xScale = s; part.yScale = s; part.zScale = s;
+            part.skipDraw = own;
         }
     }
 

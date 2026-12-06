@@ -27,60 +27,49 @@
 
 ## ✨ Fonctionnalités
 
-### 🆕 Nouveautés 1.7.0
-
-- **Tous les vêtements redessinés en 512x512** d'après leur coupe (col, manches, boutons, fermeture, poches, coutures, lacets, semelles), puis réduits en 256, 128, 64 et 32 (plus de 16x16).
-- Robe et bonnet tournesol, 5 crop tops, nouvelles pièces de marque fictives ; baskets Volta noires corrigées.
-- Nez (forme et hauteur), nouveaux yeux et bouches, taille de la bouche, 4 nouvelles coiffures.
-- ⚠️ **Non compatible avec Smooth Player Animations** : Forge refuse de lancer le jeu si les deux mods sont installés.
-- Visage toujours personnalisé, toujours en sous-vêtements : options « Tête de mon skin » et « Nu » retirées.
-
-### Nouveautés 1.6.0
-
-- **Tenues Réaliste refaites de zéro** (512x512) : vraie matière (jean, maille, polaire, cuir, doudoune matelassée), plis, coutures, boutons cousus. Les niveaux inférieurs sont réduits depuis cette version ; le 64x64 reste celui d'origine.
-- **15 tenues de marque** et 16 nouveaux coloris. Les marques sont fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain) ; plus la qualité monte, plus le logo est détaillé.
-- **Visage en haute définition** (256x256) : peau lissée, yeux avec iris, sourcils en trait, nez, lèvres, barbe et cheveux en mèches.
-- **Bouche réglable en hauteur**, indépendamment des yeux.
-- **La bouche bouge quand on parle** dans Simple Voice Chat (seulement si ce mod est installé).
-- **11 nouvelles coupes** : queue de cheval, dégradé, tresses, plaqué, frange sur le côté (cheveux longs), carré, afro, ondulé, couettes, undercut, mulet. Bouclé refait ; les mèches longues ne traversent plus les épaules.
-- **Menu à vignettes** (comme un créateur d'avatar) pour la coiffure, les yeux, les sourcils, la bouche et la barbe : on voit le résultat avant de choisir.
-- **Yeux** : 6 formes, hauteur sur 9 crans et écart sur 7 crans. **Bouche** : 8 formes.
-- Les hauts suivent la poitrine de près ; rien n'est ajouté sous 10 % de poitrine.
-- **Main à la première personne** : la main et la manche de la tenue portée.
-- Niveau « Ultra » retiré : le 512x512 n'existe plus qu'en Réaliste.
-
-### Nouveautés 1.5.0
-- **16 nouvelles tenues** : sweats vert sapin et bleu ciel, t-shirts rouge et moutarde, polo bordeaux, doudoune bleue, manteau gris anthracite, robes bleu nuit et émeraude, chinos marine et olive, jogging bleu, jupe noire, bonnet jaune, casquettes verte et beige (106 vêtements).
-- **Vêtements à chaque niveau de qualité** (avec La Papeterie - Qualité) : de 32x32 en Très basse (jamais moins) à 512x512 en Ultra et Réaliste, avec la matière du tissu (jean sergé, maille côtelée, cuir, doudoune matelassée, coton) et des coutures nettes.
-- **Cheveux redessinés** : mèches fines et régulières qui ondulent, sans cassure entre les mèches, de 32x32 à 512x512.
-
-### Nouveautés 1.4.0
-- **Éditeur repensé et adaptatif** : onglets Infos, Morphologie, Visage, Peau et Tenue ; barre latérale ou onglets en haut selon la taille de la fenêtre, contenu qui défile à la molette, textes raccourcis proprement.
-- **Skin entièrement personnalisé** : garder la tête de son skin (cheveux recolorables) ou tout créer — coupe, couleur des cheveux et des yeux, hauteur et écart des yeux, sourcils, bouche, barbe, taches de rousseur ou grain de beauté.
-- **Coiffures en relief 3D**, mèche par mèche avec des pointes irrégulières : court, frange, mi-long, long jusqu'au milieu du dos, bouclé, chignon, crête. Sous un chapeau, seule la partie couverte disparaît, les mèches ressortent dessous.
-- **Deux silhouettes** : homme (bras larges) et femme (bras fins, poitrine en relief façon MCA dont la taille se règle dans Morphologie, sous-vêtements féminins). Les hauts épousent la poitrine.
-- **90 vêtements** dont des marques fictives (Volta, Le Lézard, Nordik, Rivage, Urbain), avec volumes en relief (visières, bords de chapeau, capuches, semelles…), grille de choix par catégorie et bouton Aléatoire.
-- **Vêtements Curios** (4 emplacements : tête, haut, bas, pieds), aussi sur les zombies, villageois zombies et les **citoyens MineColonies** : clic droit avec un vêtement pour habiller un PNJ, accroupi main vide pour lui en retirer un.
-- **API pour les autres mods** : un PNJ peut recevoir une apparence PersoManager et s'éditer avec le même éditeur (utilisé par les PNJ de CinemaTV).
-- Date de naissance : les « / » se placent tout seuls ; préréglage « Petit gabarit ».
-
-- Création du personnage avec aperçu visuel pendant la personnalisation.
-- Choix du prénom et du nom RP.
-- Personnalisation des proportions : taille, carrure et taille de la tête.
-- Hitbox à la taille du personnage : un personnage de moins de 1,5 bloc passe debout sous un plafond de 1,5 bloc ; les personnages de 85 % ou moins passent accroupis sous un bloc.
-- Plus de passage automatique en position « crawl » sous un plafond bas, quelle que soit la taille.
-- Réglage de la couleur de peau.
-- Informations de création supplémentaires : date et lieu de naissance, sexe (M, F ou X).
+### 🪪 Identité et création
+- L’éditeur de personnage s’ouvre à la première connexion, avec aperçu 3D zoomable pendant la personnalisation.
+- Prénom et nom RP, date de naissance (les « / » se placent tout seuls), lieu de naissance, sexe (M, F ou X).
 - Nom RP affiché en jeu et dans la liste des joueurs, accompagné du pseudo Minecraft.
-- Modifications après la création contrôlées par les administrateurs.
-- Avec MinePhone installé, intégration facultative de la carte d’identité et de la boîte mail.
-- Avec MinePhone, un changement de prénom ou de nom change aussi l’adresse mail personnelle (prenom.nom@minemail.fr) partout : comptes MineChats et MineGram, messages, carte d’identité refaite au nouveau nom. Les mots de passe ne changent pas.
-- Avec MinePhone, une identité révoquée efface le personnage : le joueur en crée un nouveau (tout de suite s’il est connecté, sinon à sa prochaine connexion).
+- Modifications après la création contrôlées par les administrateurs (`/perso autoriser`, `ouvrir`, `retirer`, `reset`, `voir`).
+
+### 📐 Morphologie
+- Taille, carrure, taille de la tête et taille de la poitrine ; préréglage « Petit gabarit ».
+- Deux silhouettes : homme (bras larges) et femme (bras fins, poitrine en relief, sous-vêtements féminins).
+- Hitbox et hauteur des yeux à la taille du personnage : moins de 1,5 bloc passe debout sous un plafond de 1,5 bloc ; 85 % ou moins passe accroupi sous un bloc.
+- Plus de passage automatique en position « crawl » sous un plafond bas.
+
+### 🙂 Visage et peau
+- Couleur de peau réglable ; visage en haute définition (jusqu’à 256x256).
+- Yeux : plusieurs formes, couleur, taille, hauteur et écart réglables.
+- Sourcils, nez (forme et hauteur), bouche (forme, taille et hauteur), barbe, taches de rousseur ou grain de beauté.
+- Menu à vignettes de face pour la coiffure, les yeux, les sourcils, le nez, la bouche et la barbe.
+- La bouche bouge quand on parle dans Simple Voice Chat (si ce mod est installé).
+
+### 💇 Coiffures
+- Coiffures en relief 3D, mèche par mèche : court, frange, mi-long, long, bouclé, chignon, crête, queue de cheval, dégradé, tresses, plaqué, carré, afro, ondulé, couettes, undercut, mulet, et d’autres.
+- Couleur des cheveux libre ; sous un chapeau, seule la partie couverte disparaît.
+
+### 👕 Vêtements
+- Plus de 130 vêtements (hauts, bas, chaussures, couvre-chefs, robes, crop tops…), dont des marques fictives (Le Lézard, Volta, Félin, Comète, Nordik, Rivage, Urbain).
+- Volumes en relief (visières, bords de chapeau, capuches, semelles) ; les hauts suivent la poitrine et couvrent la tête et les jambes de près.
+- Choix dans l’éditeur par catégorie, avec bouton Aléatoire ; main et manche de la tenue visibles à la première personne.
+- Chaque vêtement est un objet fabricable (recette d’artisanat) et portable dans 4 emplacements Curios : tête, haut, bas, pieds.
+- PNJ habillables : zombies, villageois zombies, citoyens MineColonies et PNJ de CinemaTV. Clic droit avec un vêtement pour habiller, accroupi main vide pour retirer.
+
+### 🎨 Qualité des textures
+- Avec La Papeterie - Qualité : vêtements et cheveux de 32x32 à 512x512 selon le niveau choisi, avec matière du tissu (jean, maille, cuir, doudoune, polaire), plis et coutures.
+
+### 📱 Intégrations
+- MinePhone (facultatif) : carte d’identité et boîte mail ; un changement de nom met à jour l’adresse mail (prenom.nom@minemail.fr), les comptes MineChats et MineGram, les messages et la carte d’identité, sans changer les mots de passe.
+- MinePhone : une identité révoquée efface le personnage, à recréer tout de suite ou à la prochaine connexion.
+- API pour les autres mods : un PNJ peut recevoir une apparence PersoManager et s’éditer avec le même éditeur.
+- ⚠️ Non compatible avec Smooth Player Animations : Forge refuse de lancer le jeu si les deux mods sont installés.
 
 ## 📦 Installation
 
 1. Préparez **Minecraft 1.20.1 avec Forge 47.x**.
-2. Téléchargez [`lapapeterie_persomanager-1.6.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
+2. Téléchargez [`lapapeterie_persomanager-1.7.0.jar`](../../releases/latest) depuis les [Releases](../../releases).
 3. Placez le JAR dans `mods/` sur le serveur et les clients.
 4. (Facultatif) Installez [MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) pour ses fonctions d’identité et de boîte mail.
 
@@ -154,6 +143,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 

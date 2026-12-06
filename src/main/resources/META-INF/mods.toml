@@ -30,3 +30,12 @@ description='''${mod_description}'''
     versionRange="[5.14,)"
     ordering="NONE"
     side="BOTH"
+
+# Smooth Player Animations : non compatible (rendu du joueur cassé)
+[[dependencies.${mod_id}]]
+    modId="spa_packs"
+    type="incompatible"
+    reason="PersoManager n'est pas compatible avec Smooth Player Animations."
+    versionRange="*"
+    ordering="NONE"
+    side="CLIENT"

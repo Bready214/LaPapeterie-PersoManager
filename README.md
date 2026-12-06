@@ -32,7 +32,7 @@
 - **Tous les vêtements redessinés en 512x512** d'après leur coupe (col, manches, boutons, fermeture, poches, coutures, lacets, semelles), puis réduits en 256, 128, 64 et 32 (plus de 16x16).
 - Robe et bonnet tournesol, 5 crop tops, nouvelles pièces de marque fictives ; baskets Volta noires corrigées.
 - Nez (forme et hauteur), nouveaux yeux et bouches, taille de la bouche, 4 nouvelles coiffures.
-- Compatible Smooth Player Animations : tenues et cheveux suivent le corps et la tête ; une tête réduite n'est plus dessinée en double.
+- ⚠️ **Non compatible avec Smooth Player Animations** : Forge refuse de lancer le jeu si les deux mods sont installés.
 - Visage toujours personnalisé, toujours en sous-vêtements : options « Tête de mon skin » et « Nu » retirées.
 
 ### Nouveautés 1.6.0
@@ -115,6 +115,7 @@ Aucun fichier de configuration : les droits de modification se gèrent avec les 
 - Les données sont enregistrées dans les données persistantes du joueur, sous la clé `persomanager`.
 - Le serveur valide et synchronise les changements; les dimensions affectent notamment la taille de la hitbox et la hauteur des yeux.
 - Les valeurs sont limitées par le mod : taille 70–130 %, carrure 80–125 %, tête 80–130 %.
+- ⚠️ **Incompatible avec Smooth Player Animations** (`spa_packs`) : déclaré dans `mods.toml`, Forge bloque le lancement si les deux sont présents.
 - MinePhone est optionnel; sans lui, la création et la personnalisation du personnage restent disponibles.
 - Aucune configuration Forge séparée ni commande de configuration n’est nécessaire.
 

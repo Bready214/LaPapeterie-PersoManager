@@ -31,11 +31,11 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
-# Smooth Player Animations : non compatible (rendu du joueur cassé)
+# Smooth Player Animations : non compatible. Forge 47 ignore type="incompatible" : dépendance facultative
+# dont aucune version n'est acceptée, donc Forge bloque le lancement si SPA est présent.
 [[dependencies.${mod_id}]]
     modId="spa_packs"
-    type="incompatible"
-    reason="PersoManager n'est pas compatible avec Smooth Player Animations."
-    versionRange="*"
+    mandatory=false
+    versionRange="(,0]"
     ordering="NONE"
     side="CLIENT"

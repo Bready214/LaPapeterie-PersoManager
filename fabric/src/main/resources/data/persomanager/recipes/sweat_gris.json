@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:gray_wool"
+    }
+  },
+  "result": {
+    "item": "persomanager:sweat_gris",
+    "count": 1
+  }
+}

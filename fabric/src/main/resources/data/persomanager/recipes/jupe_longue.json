@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:purple_wool"
+    }
+  },
+  "result": {
+    "item": "persomanager:jupe_longue",
+    "count": 1
+  }
+}

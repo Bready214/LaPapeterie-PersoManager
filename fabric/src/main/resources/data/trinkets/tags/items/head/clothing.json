@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "persomanager:casquette_noire",
+    "persomanager:casquette_rouge",
+    "persomanager:bonnet_gris",
+    "persomanager:bonnet_bordeaux",
+    "persomanager:chapeau_feutre",
+    "persomanager:bob_beige",
+    "persomanager:beret_noir",
+    "persomanager:bandana_rouge",
+    "persomanager:casque_chantier",
+    "persomanager:casquette_volta",
+    "persomanager:casquette_urbain",
+    "persomanager:bonnet_nordik",
+    "persomanager:bonnet_raye",
+    "persomanager:chapeau_paille",
+    "persomanager:bonnet_jaune",
+    "persomanager:casquette_verte",
+    "persomanager:casquette_beige",
+    "persomanager:casquette_lezard",
+    "persomanager:casquette_comete",
+    "persomanager:casquette_felin",
+    "persomanager:bonnet_nordik_marine",
+    "persomanager:bob_tournesol"
+  ]
+}

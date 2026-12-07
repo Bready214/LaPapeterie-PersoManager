@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:blue_wool"
+    }
+  },
+  "result": {
+    "item": "persomanager:jean_bleu",
+    "count": 1
+  }
+}

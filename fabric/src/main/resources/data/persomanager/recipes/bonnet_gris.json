@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:gray_wool"
+    }
+  },
+  "result": {
+    "item": "persomanager:bonnet_gris",
+    "count": 1
+  }
+}

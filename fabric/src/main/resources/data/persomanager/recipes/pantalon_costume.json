@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:black_wool"
+    }
+  },
+  "result": {
+    "item": "persomanager:pantalon_costume",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "persomanager",
+  "version": "${version}",
+  "name": "La Papeterie - PersoManager",
+  "description": "Creation et personnalisation du personnage (taille, carrure, tete, couleur, nom RP), modifiable seulement avec l autorisation d un admin.",
+  "authors": ["Bready"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.persomanager.PersoManager"],
+    "client": ["com.persomanager.client.ClientModEvents"],
+    "voicechat": ["com.persomanager.voice.VoiceMouth"]
+  },
+  "mixins": ["persomanager.mixins.json"],
+  "accessWidener": "persomanager.accesswidener",
+  "depends": { "fabricloader": ">=0.14", "fabric-api": "*", "minecraft": "~1.20.1", "java": ">=17", "trinkets": "*" },
+  "suggests": { "voicechat": "*" }
+}

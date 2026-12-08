@@ -38,6 +38,9 @@ public final class Clothes {
     public static final Map<String, RegistryObject<Item>> BY_ID = new LinkedHashMap<>();
     public static final Map<String, ClothingSlot> SLOT_OF = new LinkedHashMap<>();
     public static final Map<String, String> NAME_OF = new LinkedHashMap<>();
+    /** Déclinaisons de couleur : modèle dont elles reprennent les calques (_t teinté, _d détails) et couleur RVB. */
+    public static final Map<String, String> MODEL = new LinkedHashMap<>();
+    public static final Map<String, Integer> TINT = new LinkedHashMap<>();
     public static final Map<ClothingSlot, List<String>> BY_SLOT = new EnumMap<>(ClothingSlot.class);
     /** Volumes en plus (visière, bord de chapeau, capuche, semelles…) : boîtes colorées attachées à une partie du corps. */
     public static final Map<String, List<Extra>> EXTRAS = new LinkedHashMap<>();
@@ -61,6 +64,7 @@ public final class Clothes {
                 BY_SLOT.get(slot).add(id);
                 GENDER.put(id, o.has("gender") ? o.get("gender").getAsString() : "");
                 if (o.has("brand")) BRAND.put(id, o.get("brand").getAsString());
+                if (o.has("tint")) { MODEL.put(id, o.get("model").getAsString()); TINT.put(id, Integer.parseInt(o.get("tint").getAsString(), 16)); }
                 List<Extra> ex = new ArrayList<>();
                 if (o.has("extras")) for (JsonElement x : o.getAsJsonArray("extras")) {
                     JsonObject xo = x.getAsJsonObject();

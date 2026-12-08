@@ -20,6 +20,12 @@ public final class ClientNet {
         });
     }
 
+    public static void toggleWorn(int what) {
+        FriendlyByteBuf b = PacketByteBufs.create();
+        b.writeByte(what);
+        ClientPlayNetworking.send(Network.TOGGLE, b);
+    }
+
     public static void save(CharacterData d) {
         FriendlyByteBuf b = PacketByteBufs.create();
         new Network.SaveCharacter(d).encode(b);

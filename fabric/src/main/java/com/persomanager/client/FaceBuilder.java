@@ -14,12 +14,12 @@ final class FaceBuilder {
     private FaceBuilder() {}
 
     static final String[] HAIR_NAMES = {"Chauve", "Court", "Rasé", "Frange", "Mi-long", "Long", "Bouclé", "Chignon", "Crête", "Queue de cheval", "Dégradé", "Tresses", "Plaqué", "Frange côté", "Carré", "Afro", "Ondulé", "Couettes", "Undercut", "Mulet", "Pixie", "Demi-queue", "Locks", "Très long"};
-    static final String[] BROW_NAMES = {"Fins", "Épais", "Arqués"};
+    static final String[] BROW_NAMES = {"Fins", "Épais", "Arqués", "Droits", "Broussailleux"};
     static final String[] MOUTH_NAMES = {"Neutre", "Sourire", "Large", "Rouge à lèvres", "Moue", "Fine", "Pulpeuse", "En coin", "Triste", "En O", "Grand sourire"};
     static final String[] EYE_NAMES = {"Amande", "Rondes", "Fines", "Tombantes", "Grands cils", "Mi-closes", "De chat", "Manga", "Rieurs"};
     static final String[] NOSE_NAMES = {"Discret", "Normal", "Large", "Retroussé", "Aquilin", "Fin"};
-    static final String[] BEARD_NAMES = {"Aucune", "Naissante", "Moustache", "Barbe"};
-    static final String[] MARK_NAMES = {"Aucun", "Taches de rousseur", "Grain de beauté"};
+    static final String[] BEARD_NAMES = {"Aucune", "Naissante", "Moustache", "Barbe", "Bouc", "Collier"};
+    static final String[] MARK_NAMES = {"Aucun", "Taches de rousseur", "Grain de beauté", "Cicatrice", "Fossettes"};
 
     private static NativeImage img;
     private static Random rnd;
@@ -60,7 +60,7 @@ final class FaceBuilder {
         // Sourcils
         int bc = mul(hair, 0.8f);
         switch (d.brows) {
-            case 1 -> { for (int x : new int[]{lw, li, ri, rw}) front(x, er - 1, bc); front(Math.max(0, lw - 1), er - 1, bc); front(Math.min(7, rw + 1), er - 1, bc); }
+            case 1, 4 -> { for (int x : new int[]{lw, li, ri, rw}) front(x, er - 1, bc); front(Math.max(0, lw - 1), er - 1, bc); front(Math.min(7, rw + 1), er - 1, bc); }
             case 2 -> { front(li, er - 1, bc); front(ri, er - 1, bc); front(lw, er - 2, bc); front(rw, er - 2, bc); }
             default -> { front(li, er - 1, bc); front(ri, er - 1, bc); if (!d.female()) { front(lw, er - 1, bc); front(rw, er - 1, bc); } }
         }
@@ -85,6 +85,13 @@ final class FaceBuilder {
             for (int y = mr - 1; y < 8; y++) for (int x = 0; x < 8; x++)
                 if (!(y == mr && x >= 3 && x <= 4) && (y > mr - 1 || (x >= 2 && x <= 5))) front(x, y, mix(tone, hair, 0.32f));
             for (int y = 5; y < 8; y++) for (int i = 0; i < 4; i++) { side(true, 7 - i, y, mix(tone, hair, 0.28f)); side(false, i, y, mix(tone, hair, 0.28f)); }
+        } else if (d.beard == 4) { // bouc : moustache et menton
+            for (int x = 2; x <= 5; x++) front(x, mr - 1, hairPx());
+            for (int y = mr + 1; y < 8; y++) for (int x = 2; x <= 5; x++) front(x, y, hairPx());
+        } else if (d.beard == 5) { // collier : le long de la mâchoire, sans moustache
+            for (int y = mr + 1; y < 8; y++) for (int x = 0; x < 8; x++) if (y == 7 || x <= 1 || x >= 6) front(x, y, hairPx());
+            for (int y = 5; y < 8; y++) for (int i = 0; i < 3; i++) { side(true, 7 - i, y, hairPx()); side(false, i, y, hairPx()); }
+            for (int y = 4; y < 8; y++) for (int x = 0; x < 8; x++) set(16 + x, y, mul(hairPx(), 0.8f));
         } else if (d.beard >= 2) {
             for (int x = 2; x <= 5; x++) front(x, mr - 1, hairPx());
             if (d.beard == 3) {

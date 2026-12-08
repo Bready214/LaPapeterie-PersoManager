@@ -27,6 +27,13 @@ public final class ClientEvents {
 
     private ClientEvents() {}
 
+    @SubscribeEvent
+    public static void onTick(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
+        while (ClientModEvents.HOOD.consumeClick()) com.persomanager.Network.CHANNEL.sendToServer(new com.persomanager.Network.ToggleWorn(0));
+        while (ClientModEvents.CAP.consumeClick()) com.persomanager.Network.CHANNEL.sendToServer(new com.persomanager.Network.ToggleWorn(1));
+    }
+
     /** On annule le rendu vanilla et on le refait avec échelle + teinte appliquées. */
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre e) {

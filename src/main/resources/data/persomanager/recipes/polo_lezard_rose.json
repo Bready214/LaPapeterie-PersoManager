@@ -1,19 +1,17 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "M M",
-    "MSM",
-    "MMM"
-  ],
-  "key": {
-    "M": {
-      "item": "minecraft:pink_wool"
+  "ingredients": [
+    {
+      "item": "persomanager:polo_lezard_blanc"
     },
-    "S": {
-      "item": "minecraft:lime_dye"
+    {
+      "item": "minecraft:pink_dye"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
     }
-  },
+  ],
   "result": {
     "item": "persomanager:polo_lezard_rose",
     "count": 1

@@ -16,6 +16,20 @@ public final class ClientModEvents {
 
     private ClientModEvents() {}
 
+    public static final net.minecraft.client.KeyMapping HOOD = new net.minecraft.client.KeyMapping("key.persomanager.hood", org.lwjgl.glfw.GLFW.GLFW_KEY_H, "key.categories.persomanager");
+    public static final net.minecraft.client.KeyMapping CAP = new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_J, "key.categories.persomanager");
+
+    @SubscribeEvent
+    public static void onKeys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e) { e.register(HOOD); e.register(CAP); }
+
+    @SubscribeEvent
+    public static void onItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) {
+        for (var en : com.persomanager.clothing.Clothes.TINT.entrySet()) {
+            int c = en.getValue();
+            e.register((s, i) -> i == 1 ? c : -1, com.persomanager.clothing.Clothes.BY_ID.get(en.getKey()).get());
+        }
+    }
+
     @SubscribeEvent
     public static void onLayerDefs(EntityRenderersEvent.RegisterLayerDefinitions e) { ClothingLayer.registerDefinitions(e); }
 

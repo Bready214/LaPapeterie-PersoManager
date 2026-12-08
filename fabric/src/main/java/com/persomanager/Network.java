@@ -13,6 +13,7 @@ public final class Network {
     public static final ResourceLocation OPEN = new ResourceLocation(PersoManager.MODID, "open_editor");
     public static final ResourceLocation SYNC = new ResourceLocation(PersoManager.MODID, "sync");
     public static final ResourceLocation SAVE = new ResourceLocation(PersoManager.MODID, "save");
+    public static final ResourceLocation TOGGLE = new ResourceLocation(PersoManager.MODID, "toggle_worn");
 
     private Network() {}
 
@@ -20,6 +21,10 @@ public final class Network {
         ServerPlayNetworking.registerGlobalReceiver(SAVE, (server, p, h, buf, rs) -> {
             CharacterData d = CharacterData.read(buf);
             server.execute(() -> ServerLogic.applyFromClient(p, d));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(TOGGLE, (server, p, h, buf, rs) -> {
+            int what = buf.readByte();
+            server.execute(() -> com.persomanager.clothing.ClothingItem.toggleWorn(p, what));
         });
     }
 

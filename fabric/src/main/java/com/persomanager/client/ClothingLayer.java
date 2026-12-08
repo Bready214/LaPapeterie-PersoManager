@@ -73,6 +73,52 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         });
     }
 
+    // ------------------------------------------------------------------ Capuche relevée
+
+    private static ModelPart hood;
+    private static final Map<String, Integer> HOOD_COLOR = new HashMap<>();
+
+    static boolean hoodUp(LivingEntity e) { return ClothingItem.hooded(Clothes.worn(e, ClothingSlot.TOP)); }
+
+    /** Capuche : dessus, arrière, côtés et rebord autour du visage, un peu plus large que la tête. */
+    private static ModelPart hood() {
+        if (hood == null) {
+            MeshDefinition mesh = new MeshDefinition();
+            CubeListBuilder c = CubeListBuilder.create().texOffs(0, 0)
+                    .addBox(-5.2f, -9.2f, -5.0f, 10.4f, 1.0f, 10.6f)   // dessus
+                    .addBox(-5.2f, -8.2f, 4.6f, 10.4f, 9.0f, 1.0f)     // arrière, tombe sur la nuque
+                    .addBox(-5.2f, -8.2f, -5.0f, 0.8f, 8.6f, 9.6f)     // côté gauche
+                    .addBox(4.4f, -8.2f, -5.0f, 0.8f, 8.6f, 9.6f)      // côté droit
+                    .addBox(-4.4f, -8.2f, -5.2f, 8.8f, 0.7f, 0.8f)     // rebord du front
+                    .addBox(-4.6f, -7.5f, -5.4f, 0.7f, 7.6f, 0.9f)     // rebords des joues
+                    .addBox(3.9f, -7.5f, -5.4f, 0.7f, 7.6f, 0.9f);
+            mesh.getRoot().addOrReplaceChild("x", c, PartPose.ZERO);
+            hood = LayerDefinition.create(mesh, 64, 64).bakeRoot();
+        }
+        return hood;
+    }
+
+    /** Couleur du tissu : moyenne d'un coin du devant du sweat (hors logo et fermeture). */
+    private static int hoodColor(String id) {
+        if (Clothes.TINT.containsKey(id)) return Clothes.TINT.get(id);
+        return HOOD_COLOR.computeIfAbsent(id, k -> {
+            try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()
+                    .open(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + k + ".png"));
+                 var img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+                float sc = img.getWidth() / 64f; long r = 0, g = 0, b = 0, n = 0;
+                for (int y = (int) (26 * sc); y < (int) (29 * sc); y++) for (int x = (int) (20.5f * sc); x < (int) (22.5f * sc); x++) {
+                    int p = img.getPixelRGBA(x, y); // ABGR
+                    if ((p >>> 24) < 128) continue;
+                    r += p & 255; g += (p >> 8) & 255; b += (p >> 16) & 255; n++;
+                }
+                return n == 0 ? 0x808080 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
+            } catch (Exception e) { return 0x808080; }
+        });
+    }
+
+    /** Texture qui porte le tissu d'un vêtement (calque teint pour une déclinaison de couleur). */
+    static String fabricFile(String id) { String m = Clothes.MODEL.get(id); return m == null ? id : m + "_t"; }
+
     private static ModelPart partOf(HumanoidModel<?> m, String name) {
         return switch (name) {
             case "head" -> m.head;
@@ -112,6 +158,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         for (ClothingSlot slot : ClothingSlot.values()) {
             String id = wornId(entity, pd, slot);
             if (id == null || id.isEmpty()) continue;
+            if (slot == ClothingSlot.HEAD && ClothingItem.stowed(Clothes.worn(entity, slot))) continue; // rangé par la touche
             HumanoidModel<T> rig = SpaCompat.clothing(parent, slot, INFLATE[slot.ordinal()]);
             HumanoidModel<T> m = rig != null ? rig : models[slot.ordinal()];
             parent.copyPropertiesTo(m); // Smooth Player Animations : plie aussi le modèle du vêtement
@@ -122,14 +169,33 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 case TOP -> { m.body.visible = true; m.leftArm.visible = true; m.rightArm.visible = true; }
                 case LEGS, FEET -> { m.leftLeg.visible = true; m.rightLeg.visible = true; }
             }
-            String file = slot == ClothingSlot.TOP && slim && rig == null ? id + "_slim" : id; // le maillage plié de SPA est à bras larges
-            ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + file + ".png");
+            boolean rev = slot == ClothingSlot.HEAD && ClothingItem.reversed(Clothes.worn(entity, slot)); // casquette tournée
+            if (rev) { m.head.yRot += (float) Math.PI; m.head.xRot = -m.head.xRot; } // Rz·Ry(y+π)·Rx(-x) = Rz·Ry(y)·Rx(x)·Ry(π) : suit la tête
+            String sfx = slot == ClothingSlot.TOP && slim && rig == null ? "_slim" : ""; // le maillage plié de SPA est à bras larges
+            String mdl = Clothes.MODEL.get(id);
+            if (mdl != null) { // déclinaison de couleur : tissu du modèle teint au rendu, puis ses détails tels quels
+                int c = Clothes.TINT.get(id);
+                VertexConsumer tv = buffers.getBuffer(RenderType.entityTranslucent(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + mdl + "_t" + sfx + ".png")));
+                float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;
+                m.renderToBuffer(ps, tv, light, overlay, r, g, b, 1f);
+                if (slot == ClothingSlot.TOP && female && pd.bust > 0.1f) Bust.render(parent.body, pd.bust, 0.14f, ps, tv, light, overlay, r, g, b);
+            }
+            ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (mdl != null ? mdl + "_d" : id) + sfx + ".png");
             VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex));
             m.renderToBuffer(ps, vc, light, overlay, 1f, 1f, 1f, 1f);
             if (slot == ClothingSlot.TOP && female && pd.bust > 0.1f) { // collée à la poitrine (petite marge) : le haut et son logo suivent le relief
                 Bust.render(parent.body, pd.bust, 0.14f, ps, vc, light, overlay);
             }
 
+            if (slot == ClothingSlot.TOP && hoodUp(entity)) {
+                int c = hoodColor(id);
+                ps.pushPose();
+                parent.head.translateAndRotate(ps);
+                ModelPart h = hood();
+                h.resetPose();
+                h.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(FABRIC)), light, overlay, ((c >> 16) & 255) / 255f * 0.95f, ((c >> 8) & 255) / 255f * 0.95f, (c & 255) / 255f * 0.95f, 1f);
+                ps.popPose();
+            }
             // Volumes en relief, teintés sur une texture de tissu neutre
             List<Clothes.Extra> defs = Clothes.EXTRAS.getOrDefault(id, List.of());
             List<ModelPart[]> parts = extras(id);
@@ -142,6 +208,7 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                 // repère du membre appliqué à part, pose neutre : Smooth Player Animations prendrait sinon le volume pour une armure
                 ps.pushPose();
                 src.translateAndRotate(ps);
+                if (rev) ps.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.PI));
                 holder.resetPose();
                 int c = x.color();
                 holder.render(ps, fv, light, overlay, ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
@@ -172,7 +239,13 @@ public class ClothingLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         ModelPart a = right ? m.rightArm : m.leftArm;
         a.copyFrom(skinArm);
         a.visible = true;
-        ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (slim ? id + "_slim" : id) + ".png");
+        String mdl = Clothes.MODEL.get(id), sfx = slim ? "_slim" : "";
+        if (mdl != null) {
+            int c = Clothes.TINT.get(id);
+            ResourceLocation t = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + mdl + "_t" + sfx + ".png");
+            a.render(ps, buffers.getBuffer(RenderType.entityTranslucent(t)), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f);
+        }
+        ResourceLocation tex = new ResourceLocation(PersoManager.MODID, "textures/clothing/" + (mdl != null ? mdl + "_d" : id) + sfx + ".png");
         a.render(ps, buffers.getBuffer(RenderType.entityTranslucent(tex)), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
     }
 

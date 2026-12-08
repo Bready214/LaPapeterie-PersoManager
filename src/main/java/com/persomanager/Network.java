@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Network {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(PersoManager.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -29,6 +29,8 @@ public final class Network {
                 .encoder(SyncCharacter::encode).decoder(SyncCharacter::decode).consumerMainThread(SyncCharacter::handle).add();
         CHANNEL.messageBuilder(SaveCharacter.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SaveCharacter::encode).decoder(SaveCharacter::decode).consumerMainThread(SaveCharacter::handle).add();
+        CHANNEL.messageBuilder(ToggleWorn.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ToggleWorn::encode).decoder(ToggleWorn::decode).consumerMainThread(ToggleWorn::handle).add();
     }
 
     public static void sendTo(ServerPlayer p, Object msg) { CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), msg); }
@@ -54,6 +56,17 @@ public final class Network {
         static SyncCharacter decode(FriendlyByteBuf b) { return new SyncCharacter(b.readUUID(), CharacterData.read(b)); }
         void handle(Supplier<NetworkEvent.Context> ctx) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.persomanager.client.ClientHandlers.sync(player, data));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Touche capuche (0) ou couvre-chef (1). */
+    public record ToggleWorn(int what) {
+        void encode(FriendlyByteBuf b) { b.writeByte(what); }
+        static ToggleWorn decode(FriendlyByteBuf b) { return new ToggleWorn(b.readByte()); }
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) com.persomanager.clothing.ClothingItem.toggleWorn(p, what);
             ctx.get().setPacketHandled(true);
         }
     }

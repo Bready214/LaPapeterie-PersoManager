@@ -2,8 +2,9 @@
 // Usage : node tools/gen_quality.js   (depuis le dossier du mod ; lib.js vient de LaPapeterie-Qualite/tools/scratch)
 'use strict';
 const fs = require('fs');
+{ const w = fs.writeFileSync; fs.writeFileSync = (...a) => { for (let i = 0; ; i++) try { return w(...a); } catch (e) { if (i > 40) throw e; const t = Date.now(); while (Date.now() - t < 150); } }; }
 const path = require('path');
-const L = require(path.resolve(__dirname, '../../../LaPapeterie-Qualite/tools/scratch/lib.js'));
+const L = require(path.resolve(__dirname, '../../LaPapeterie-Qualite-main/tools/scratch/lib.js'));
 const {fbm, hash} = L;
 const RC = require('./realistic_clothes');
 
@@ -12,7 +13,12 @@ const A = path.join(RES, 'assets/persomanager');
 const Q = path.join(RES, 'lapapeterie_quality');
 // niveau : taille d'un vêtement (64 de base) ; jamais sous 32
 // Ultra n'existe plus : le 512 est réservé au Réaliste, redessiné de zéro ; Haute et Très haute en sont des réductions.
-const LEVELS = {very_low: 32, low: 64, high: 128, very_high: 256, realistic: 512};
+const LEVELS = {low: 32, medium: 64, high: 128, very_high: 256, realistic: 512}; // plus de 16 : very_low supprimé
+const P = require('./pm512');
+{ // Windows bloque parfois un fichier un instant (antivirus, indexation) : on réessaie
+    const w = L.writePng;
+    L.writePng = (...a) => { for (let t = 0; ; t++) try { return w(...a); } catch (err) { if (t > 20) throw err; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200); } };
+}
 
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const hex = c => [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
@@ -59,14 +65,59 @@ const NEW = [
     ['bonnet_nordik_marine', 'bonnet_gris', '1E2A44', 'Bonnet Nordik', '', 'Nordik', 'E8E8E8'],
     ['sweat_lezard', 'sweat_gris', '2E4A3A', 'Sweat Le Lézard vert', '', 'Le Lézard', 'F2F2F2'],
     // tenue tournesol : robe jaune vif, cœur brun
-    ['robe_tournesol', 'robe_rouge', 'F2C21B', 'Robe tournesol', 'F', '', '5A3A1A'],
-    ['bob_tournesol', 'bonnet_gris', 'F2C21B', 'Bonnet tournesol', '', '', '5A3A1A'],
+    ['robe_tournesol', 'robe_rouge', 'F4E8C4', 'Robe tournesol', 'F'],
+    ['bob_tournesol', 'bonnet_gris', 'F4E8C4', 'Bonnet tournesol'],
+    ['pantalon_tournesol', 'chino_beige', 'F4E8C4', 'Pantalon tournesol', 'F'],
     // crop tops : haut coupé au-dessus du nombril (8e champ : crop)
     ['crop_top_blanc', 'tshirt_blanc', null, 'Crop top blanc', 'F', '', '', true],
     ['crop_top_noir', 'tshirt_noir', null, 'Crop top noir', 'F', '', '', true],
     ['crop_top_rose', 'tshirt_blanc', 'E89AB8', 'Crop top rose', 'F', '', '', true],
-    ['crop_top_tournesol', 'tshirt_blanc', 'F2C21B', 'Crop top tournesol', 'F', '', '', true],
+    ['crop_top_tournesol', 'tshirt_blanc', 'F4E8C4', 'Crop top tournesol', 'F', '', '', true],
     ['crop_top_volta', 'tshirt_noir', null, 'Crop top Volta', 'F', 'Volta', 'F2C200', true],
+    // inspirés des photos : ensembles tech fleece et sweats streetwear à bandes
+    ['veste_tech_rose', 'sweat_noir', 'E88AB8', 'Veste tech fleece rose', '', 'Volta', '17171A'],
+    ['veste_tech_noire', 'sweat_noir', '1E1E22', 'Veste tech fleece noire', '', 'Volta', 'D0D0D0'],
+    ['veste_tech_grise', 'sweat_noir', '8A8E94', 'Veste tech fleece grise', '', 'Volta', '17171A'],
+    ['jogging_tech_rose', 'jogging_gris', 'E88AB8', 'Jogging tech fleece rose', '', 'Volta', '17171A'],
+    ['jogging_tech_noir', 'jogging_gris', '1E1E22', 'Jogging tech fleece noir', '', 'Volta', 'D0D0D0'],
+    ['jogging_tech_gris', 'jogging_gris', '8A8E94', 'Jogging tech fleece gris', '', 'Volta', '17171A'],
+    ['sweat_bandes_marine', 'sweat_gris', '23313F', 'Sweat à bandes marine'],
+    ['sweat_bandes_noir', 'sweat_gris', '1C1C1E', 'Sweat à bandes noir'],
+    // ensembles de marque (survêtements) : Adidos = 3 bandes, Le Lézard = liseré, Volta = bande large
+    ['veste_adidos_noir', 'sweat_noir', '1E1E22', 'Veste Adidos noire', '', 'Adidos', 'F2F2F2'],
+    ['jogging_adidos_noir', 'jogging_gris', '1E1E22', 'Jogging Adidos noir', '', 'Adidos', 'F2F2F2'],
+    ['baskets_adidos_blanches', 'baskets_blanches', 'F2F2F2', 'Baskets Adidos blanches', '', 'Adidos', '1E1E22'],
+    ['veste_lezard_vert', 'sweat_noir', '2F6B3F', 'Veste de survêtement Le Lézard verte', '', 'Le Lézard'],
+    ['jogging_lezard_vert', 'jogging_gris', '2F6B3F', 'Jogging Le Lézard vert', '', 'Le Lézard'],
+    ['veste_volta_noir', 'sweat_noir', '1E1E22', 'Veste de survêtement Volta noire', '', 'Volta', 'F2F2F2'],
+    ['jogging_volta_ens_noir', 'jogging_gris', '1E1E22', 'Jogging Volta à bande noir', '', 'Volta', 'F2F2F2'],
+];
+
+// ------------------------------------------------------------------ déclinaisons en couleurs : un modèle x les 16 teintures
+// [couleur, teinture, nom fr (masculin, féminin)]
+const PALETTE = [
+    ['blanc', 'F2F2F2', 'white', 'blanc', 'blanche'], ['gris_clair', 'B8BBC0', 'light_gray', 'gris clair', 'gris clair'], ['gris', '6E7278', 'gray', 'gris', 'grise'],
+    ['noir', '1E1E22', 'black', 'noir', 'noire'], ['marron', '6B4A33', 'brown', 'marron', 'marron'], ['rouge', 'B02A2A', 'red', 'rouge', 'rouge'],
+    ['orange', 'E07A2A', 'orange', 'orange', 'orange'], ['jaune', 'E0B53A', 'yellow', 'jaune', 'jaune'], ['vert_pomme', '7FBF4A', 'lime', 'vert pomme', 'vert pomme'],
+    ['vert', '2F6B3F', 'green', 'vert', 'verte'], ['turquoise', '2A8C8C', 'cyan', 'turquoise', 'turquoise'], ['bleu_ciel', '8DB6DA', 'light_blue', 'bleu ciel', 'bleu ciel'],
+    ['bleu', '2C4E8A', 'blue', 'bleu', 'bleue'], ['violet', '6A3D8F', 'purple', 'violet', 'violette'], ['fuchsia', 'C2408F', 'magenta', 'fuchsia', 'fuchsia'], ['rose', 'E89AB8', 'pink', 'rose', 'rose'],
+];
+// [modèle, préfixe d'id, nom, féminin ?, sexe, coupé]
+const RANGE = [
+    ['tshirt_blanc', 'tshirt', 'T-shirt'], ['sweat_gris', 'sweat', 'Sweat à capuche'], ['veste_tech_rose', 'veste_tech', 'Veste tech fleece', true],
+    ['jogging_tech_rose', 'jogging_tech', 'Jogging tech fleece'], ['sweat_bandes_marine', 'sweat_bandes', 'Sweat à bandes'], ['polo_vert', 'polo', 'Polo'],
+    ['chemise_blanche', 'chemise', 'Chemise', true], ['chino_beige', 'chino', 'Chino'], ['jogging_gris', 'jogging', 'Jogging'],
+    ['casquette_noire', 'casquette', 'Casquette', true], ['bonnet_gris', 'bonnet', 'Bonnet'], ['baskets_blanches', 'baskets', 'Baskets', true],
+    ['doudoune_rouge', 'doudoune', 'Doudoune', true], ['debardeur_blanc', 'debardeur', 'Débardeur'],
+    ['crop_top_blanc', 'crop_top', 'Crop top', false, 'F'], ['robe_rouge', 'robe', 'Robe', true, 'F'], ['jupe_rouge', 'jupe', 'Jupe', true, 'F'],
+    ['pull_col_roule', 'pull', 'Pull col roulé'], ['manteau_camel', 'manteau', 'Manteau'], ['cardigan_rivage', 'cardigan', 'Cardigan'],
+    ['veste_survet_volta', 'veste_survet', 'Veste de survêtement', true, '', 'Volta'], ['polo_lezard_blanc', 'polo_lezard', 'Polo Le Lézard', false, '', 'Le Lézard'],
+    ['cargo_kaki', 'cargo', 'Cargo'], ['short_jean', 'short', 'Short'], ['legging_noir', 'legging', 'Legging', false, 'F'],
+    ['baskets_montantes', 'baskets_montantes', 'Baskets montantes', true], ['bob_beige', 'bob', 'Bob'], ['beret_noir', 'beret', 'Béret'],
+    ['veste_adidos_noir', 'veste_adidos', 'Veste Adidos', true, '', 'Adidos'], ['jogging_adidos_noir', 'jogging_adidos', 'Jogging Adidos', false, '', 'Adidos'],
+    ['baskets_adidos_blanches', 'baskets_adidos', 'Baskets Adidos', true, '', 'Adidos'],
+    ['veste_lezard_vert', 'veste_lezard', 'Veste de survêtement Le Lézard', true, '', 'Le Lézard'], ['jogging_lezard_vert', 'jogging_lezard', 'Jogging Le Lézard', false, '', 'Le Lézard'],
+    ['veste_volta_noir', 'veste_volta', 'Veste de survêtement Volta', true, '', 'Volta'], ['jogging_volta_ens_noir', 'jogging_volta_ens', 'Jogging Volta à bande', false, '', 'Volta'],
 ];
 
 /** Haut coupé : on vide le bas du torse (couche de base y 20-32, veste y 36-48) et des volumes qui y pendent. */
@@ -81,6 +132,17 @@ function crop(img) {
 
 const DYES = {white: [240, 240, 240], light_gray: [157, 157, 151], gray: [71, 79, 82], black: [29, 29, 33], brown: [131, 84, 50], red: [176, 46, 38], orange: [249, 128, 29], yellow: [254, 216, 61], lime: [128, 199, 31], green: [94, 124, 22], cyan: [22, 156, 156], light_blue: [58, 179, 218], blue: [60, 68, 170], purple: [137, 50, 184], magenta: [199, 78, 189], pink: [243, 139, 170]};
 const dye = c => Object.entries(DYES).sort((a, b) => Math.hypot(...a[1].map((v, i) => v - c[i])) - Math.hypot(...b[1].map((v, i) => v - c[i])))[0][0];
+{
+    const cat = JSON.parse(fs.readFileSync(path.join(RES, 'persomanager_clothes.json'), 'utf8')), names = new Map(cat.map(e => [e.id, e.name]));
+    const ids = new Set(NEW.map(n => n[0])), sig = new Set(NEW.map(n => n[1] + '+' + (n[8] || (n[2] ? dye(hex(n[2])) : ''))));
+    for (const [model, pre, name, fem, sex, brand] of RANGE) for (const [cn, col, dyeName, m, f] of PALETTE) {
+        const id = pre + '_' + cn;
+        const nm = name + ' ' + (fem ? f : m);
+        if (id === model || ids.has(id) || (names.has(id) && names.get(id) !== nm) || sig.has(model + '+' + dyeName)) continue; // jamais un vêtement existant
+        ids.add(id); sig.add(model + '+' + dyeName);
+        NEW.push([id, model, col, nm, sex || '', brand || '', '', false, dyeName]);
+    }
+}
 
 /** Couleur dominante (opaque) d'une texture. */
 function mainColor(img) {
@@ -114,22 +176,25 @@ function addOutfits() {
     const cat = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
     const langs = ['fr_fr', 'en_us'].map(l => [l, JSON.parse(fs.readFileSync(path.join(A, 'lang', l + '.json'), 'utf8'))]);
     const tags = {}, tagFile = s => path.join(RES, 'data/curios/tags/items/clothing_' + s.toLowerCase() + '.json');
-    for (const [id, base, col, name, gender, brand, logo, cropped] of NEW) {
-        const src = cat.find(o => o.id === base);
+    for (const [id, base, col, name, gender, brand, logo, cropped, dyeName] of NEW) {
+        const src = cat.find(o => o.id === base), tint = !!dyeName; // déclinaison de la gamme : teinte au rendu sur les calques du modèle
         const from = mainColor(L.readPng(path.join(A, 'textures/clothing', base + '.png'))), to = col ? hex(col) : from.map(Math.round);
         for (const suf of ['', '_slim']) {
             const f = path.join(A, 'textures/clothing', base + suf + '.png');
-            if (!fs.existsSync(f)) continue;
+            if (tint || !fs.existsSync(f)) continue;
             const r = col ? recolor(L.readPng(f), from, to) : L.readPng(f);
             if (logo && brand) for (const [x, y] of RC.logoPixels(brand, RC.whereOf(src.slot))) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); }
             if (logo && !brand) for (let y = 23; y < 26; y++) for (let x = 23; x < 25; x++) { const o = (y * 64 + x) * 4; if (r.px[o + 3] > 128) [r.px[o], r.px[o + 1], r.px[o + 2]] = hex(logo); } // cœur du tournesol
             if (cropped) crop(r);
             L.writePng(path.join(A, 'textures/clothing', id + suf + '.png'), r.w, r.h, r.px);
         }
+        if (!tint) {
         const icon = recolor(L.readPng(path.join(A, 'textures/item', base + '.png')), mainColor(L.readPng(path.join(A, 'textures/item', base + '.png'))), to);
         L.writePng(path.join(A, 'textures/item', id + '.png'), icon.w, icon.h, icon.px);
-        fs.writeFileSync(path.join(A, 'models/item', id + '.json'), JSON.stringify({parent: 'item/generated', textures: {layer0: 'persomanager:item/' + id}}, null, 2));
+        }
+        fs.writeFileSync(path.join(A, 'models/item', id + '.json'), JSON.stringify({parent: 'item/generated', textures: tint ? {layer0: 'persomanager:item/' + base + '_d', layer1: 'persomanager:item/' + base + '_t'} : {layer0: 'persomanager:item/' + id}}, null, 2));
         const e = {id, slot: src.slot, name};
+        if (tint) e.model = base, e.tint = col;
         if (gender || src.gender) e.gender = gender || src.gender;
         if (brand || src.brand) e.brand = brand || src.brand;
         if (src.extras && !cropped) e.extras = src.extras.map(x => {
@@ -144,7 +209,7 @@ function addOutfits() {
         if (!t.values.includes('persomanager:' + id)) t.values.push('persomanager:' + id);
         const rf = path.join(RES, 'data/persomanager/recipes', base + '.json');
         // sans conflit avec le modèle : le modèle + teinture de la couleur (+ cisailles pour un crop top, poudre lumineuse pour une marque)
-        const ing = [{item: 'persomanager:' + base}, {item: 'minecraft:' + dye(col ? hex(col) : to) + '_dye'}];
+        const ing = [{item: 'persomanager:' + base}, {item: 'minecraft:' + (dyeName || dye(col ? hex(col) : to)) + '_dye'}];
         if (cropped) ing.push({item: 'minecraft:shears'});
         if (brand) ing.push({item: 'minecraft:glowstone_dust'});
         fs.writeFileSync(path.join(RES, 'data/persomanager/recipes', id + '.json'), JSON.stringify({type: 'minecraft:crafting_shapeless', category: 'misc', ingredients: ing, result: {item: 'persomanager:' + id, count: 1}}, null, 2));
@@ -230,23 +295,54 @@ function down(img, size) {
 function clothingLevels() {
     const C5 = require('./clothes512');
     const cat = JSON.parse(fs.readFileSync(path.join(RES, 'persomanager_clothes.json'), 'utf8'));
-    for (const lvl of ['ultra', 'very_low_16']) fs.rmSync(path.join(Q, lvl), {recursive: true, force: true});
+    for (const lvl of ['ultra', 'very_low_16', 'very_low']) fs.rmSync(path.join(Q, lvl), {recursive: true, force: true});
     const only = process.argv.find(a => a.startsWith('--only='));
     const dir = path.join(A, 'textures/clothing'), mainFile = path.join(__dirname, 'clothes_main.json');
     const mains = fs.existsSync(mainFile) ? JSON.parse(fs.readFileSync(mainFile, 'utf8')) : {};
     const news = Object.fromEntries(NEW.map(n => [n[0], n]));
     const rootOf = id => news[id] ? rootOf(news[id][1]) : id;
+    const chainOf = id => news[id] ? [...chainOf(news[id][1]), id] : [id];
+    // déclinaisons teintes : pas de texture propre ; le modèle fournit deux calques, _t (tissu en blanc, teint en jeu) et _d (le reste)
+    const wr = (rel, size, px, soft) => { L.writePng(path.join(RES, rel), size, size, P.down(px, 512, size, soft)); for (const [lvl, sz] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), sz, sz, sz === 512 ? px : P.down(px, 512, sz, soft)); };
+    const split = (a, b) => { // a : tissu blanc, b : tissu gris ; ce qui change entre les deux est le tissu
+        const t = new Float32Array(a.length), d = new Float32Array(a.length);
+        for (let i = 0; i < a.length; i += 4) {
+            if (a[i + 3] < 8) continue;
+            const diff = Math.abs(a[i] + a[i + 1] + a[i + 2] - b[i] - b[i + 1] - b[i + 2]) / 3, dst = diff > 12 ? t : d;
+            for (let k = 0; k < 4; k++) dst[i + k] = a[i + k];
+        }
+        return [t, d];
+    };
+    const tintIds = new Set(cat.filter(e => e.tint).map(e => e.id));
+    for (const m of new Set(cat.filter(e => e.tint).map(e => e.model))) {
+        const e = cat.find(x => x.id === m), n = news[m], logo = n && n[6] ? hex(n[6]) : null, arg = {id: m, root: rootOf(m), chain: chainOf(m), slot: e.slot, brand: e.brand};
+        C5.noAuto = true;
+        for (const slim of e.slot === 'TOP' ? [false, true] : [false]) {
+            const a = P.render(arg, [255, 255, 255], logo, slim), b = P.render(arg, [175, 175, 175], logo, slim), [t, d] = split(a, b), sfx = slim ? '_slim' : '';
+            wr('assets/persomanager/textures/clothing/' + m + '_t' + sfx + '.png', 64, t, false);
+            wr('assets/persomanager/textures/clothing/' + m + '_d' + sfx + '.png', 64, d, false);
+            if (!slim) { const mm = hex(mains[m] || toHex(mainColor(L.readPng(path.join(dir, m + '.png'))))), ex = c => ({...e, extras: (e.extras || []).map(x => Math.hypot(...hex(x.color).map((v, i) => v - mm[i])) < 70 ? {...x, color: c} : x)}); const [it, id] = split(P.icon(a, ex('FFFFFF')), P.icon(b, ex('AFAFAF'))); wr('assets/persomanager/textures/item/' + m + '_t.png', 32, it, true); wr('assets/persomanager/textures/item/' + m + '_d.png', 32, id, true); }
+        }
+        C5.noAuto = false;
+    }
+    for (const id of tintIds) for (const root of [RES, ...Object.keys(LEVELS).map(l => path.join(Q, l))]) for (const rel of ['clothing/' + id, 'clothing/' + id + '_slim', 'item/' + id])
+        fs.rmSync(path.join(root, 'assets/persomanager/textures', rel + '.png'), {force: true});
     for (const e of cat) {
+        if (e.tint) continue;
         if (only && !e.id.startsWith(only.slice(7))) continue;
         if (!mains[e.id]) mains[e.id] = toHex(mainColor(L.readPng(path.join(dir, e.id + '.png'))));
         const n = news[e.id], main = hex(n && n[2] ? n[2] : mains[e.id]);
         const logo = n && n[6] ? hex(n[6]) : null;
         for (const slim of e.slot === 'TOP' ? [false, true] : [false]) {
             const f = e.id + (slim ? '_slim' : '') + '.png';
-            const real = {w: 512, h: 512, px: C5.render({id: e.id, root: rootOf(e.id), slot: e.slot, brand: e.brand}, main, logo, slim)};
-            const p64 = down(real, 64);
-            L.writePng(path.join(dir, f), 64, 64, p64);
-            for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), size, size, size === 512 ? real.px : size === 64 ? p64 : down(real, size));
+            const px = P.render({id: e.id, root: rootOf(e.id), chain: chainOf(e.id), slot: e.slot, brand: e.brand}, main, logo, slim);
+            L.writePng(path.join(dir, f), 64, 64, P.down(px, 512, 64, false));
+            for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, 'assets/persomanager/textures/clothing', f), size, size, size === 512 ? px : P.down(px, 512, size, false));
+            if (!slim) { // icône d'item : le vêtement à plat (32 en base, plus de 16)
+                const ic = P.icon(px, e), rel = 'assets/persomanager/textures/item/' + e.id + '.png';
+                L.writePng(path.join(RES, rel), 32, 32, P.down(ic, 512, 32, true));
+                for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, size === 512 ? ic : P.down(ic, 512, size, true));
+            }
         }
     }
     fs.writeFileSync(mainFile, JSON.stringify(mains, null, 1));
@@ -274,11 +370,28 @@ function hair(size, seed = 5) {
 }
 function hairLevels() {
     const rel = 'assets/persomanager/textures/entity/hair.png';
-    L.writePng(path.join(RES, rel), 64, 64, hair(64));
-    for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, hair(size));
+    const h = P.hair(512);
+    L.writePng(path.join(RES, rel), 64, 64, P.down(h, 512, 64, false));
+    for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, size === 512 ? h : P.down(h, 512, size, false));
+}
+
+// ------------------------------------------------------------------ cases vides : silhouette grise du vêtement type (comme les cases d'armure)
+function slotLevels() {
+    const cat = JSON.parse(fs.readFileSync(path.join(RES, 'persomanager_clothes.json'), 'utf8')), mains = JSON.parse(fs.readFileSync(path.join(__dirname, 'clothes_main.json'), 'utf8'));
+    for (const [slot, id] of [['head', 'casquette_noire'], ['top', 'tshirt_blanc'], ['legs', 'jean_bleu'], ['feet', 'baskets_blanches']]) {
+        const e = cat.find(x => x.id === id), ic = P.icon(P.render({...e, root: id}, hex(mains[id]), null, false), e), out = new Float32Array(ic.length);
+        for (let i = 0; i < ic.length; i += 4) { // relief gardé, teinte grise, ton bas des cases vanilla
+            const l = lum(ic[i], ic[i + 1], ic[i + 2]) / 255, v = 70 + 70 * Math.pow(l, 0.5);
+            out[i] = out[i + 1] = out[i + 2] = v; out[i + 3] = ic[i + 3] * 0.75;
+        }
+        const rel = 'assets/persomanager/textures/slot/clothing_' + slot + '.png';
+        L.writePng(path.join(RES, rel), 32, 32, P.down(out, 512, 32, true));
+        for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, size === 512 ? out : P.down(out, 512, size, true));
+    }
 }
 
 if (process.argv.includes('--outfits')) addOutfits();
 clothingLevels();
 hairLevels();
+slotLevels();
 console.log('PersoManager : textures générées');

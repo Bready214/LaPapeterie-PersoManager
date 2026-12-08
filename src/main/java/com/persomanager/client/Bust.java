@@ -32,6 +32,10 @@ final class Bust {
     }
 
     static void render(ModelPart body, float size, float inflate, PoseStack ps, VertexConsumer vc, int light, int overlay) {
+        render(body, size, inflate, ps, vc, light, overlay, 1f, 1f, 1f);
+    }
+
+    static void render(ModelPart body, float size, float inflate, PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float bl) {
         float s = Math.max(0f, Math.min(1f, size));
         ModelPart root = get(inflate);
         // repère du buste appliqué à part, pose neutre : sinon Smooth Player Animations le redéforme comme une armure
@@ -45,7 +49,7 @@ final class Bust {
         b.xScale = 0.95f + 0.32f * s;
         b.yScale = 0.9f + 0.25f * s;
         b.zScale = 0.35f + 0.8f * s;
-        root.render(ps, vc, light, overlay);
+        root.render(ps, vc, light, overlay, r, g, bl, 1f);
         ps.popPose();
     }
 }

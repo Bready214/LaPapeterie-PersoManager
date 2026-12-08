@@ -3,7 +3,7 @@
 // matière (sergé de jean, maille, cuir, doudoune matelassée, coton), plis, coutures, boutons cousus, logos vectoriels.
 'use strict';
 const path = require('path');
-const L = require(path.resolve(__dirname, '../../../LaPapeterie-Qualite/tools/scratch/lib.js'));
+const L = require(path.resolve(__dirname, '../../LaPapeterie-Qualite-main/tools/scratch/lib.js'));
 const {Canvas, sd, fbm, hash, text} = L;
 
 const N = 512, K = N / 64;
@@ -120,19 +120,20 @@ const LOGO = {
         [sd.union(sd.seg(-0.17, -0.25, -0.17, 0.08, 0.06), sd.seg(0.17, -0.25, 0.17, 0.08, 0.06), sd.seg(-0.17, 0.08, 0, 0.22, 0.06), sd.seg(0, 0.22, 0.17, 0.08, 0.06)), null]],
     'Félin': () => [[sd.sub(sd.union(sd.circle(0, 0.06, 0.32), sd.poly([[-0.32, -0.05], [-0.3, -0.45], [-0.06, -0.24]]), sd.poly([[0.32, -0.05], [0.3, -0.45], [0.06, -0.24]])),
         sd.union(sd.circle(-0.12, 0.02, 0.055), sd.circle(0.12, 0.02, 0.055), sd.poly([[-0.05, 0.14], [0.05, 0.14], [0, 0.2]]))), null]],
+    Adidos: () => [[sd.union(sd.seg(-0.34, 0.36, -0.2, 0.08, 0.08), sd.seg(-0.06, 0.36, 0.12, -0.08, 0.08), sd.seg(0.22, 0.36, 0.44, -0.24, 0.08)), null]],
     'Comète': () => {
         const star = [];
         for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.1 : 0.24; star.push([0.22 + Math.cos(a) * r, -0.12 + Math.sin(a) * r]); }
         return [[sd.union(sd.poly(star), sd.seg(0.08, -0.02, -0.46, 0.3, 0.04), sd.seg(0.14, 0.05, -0.36, 0.42, 0.025), sd.seg(0.02, -0.1, -0.5, 0.14, 0.025)), null]];
     },
 };
-const BRAND_TEXT = {Volta: 'VOLTA', 'Le Lézard': 'LE LEZARD', Nordik: 'NORDIK', Rivage: 'RIVAGE', Urbain: 'URBAIN', 'Félin': 'FELIN', 'Comète': 'COMETE'};
+const BRAND_TEXT = {Volta: 'VOLTA', 'Le Lézard': 'LE LEZARD', Nordik: 'NORDIK', Rivage: 'RIVAGE', Urbain: 'URBAIN', 'Félin': 'FELIN', 'Comète': 'COMETE', Adidos: 'ADIDOS'};
 
 /** Emplacements des logos en pixels de la texture 64 (patron), comme dans gen_clothes.py. */
 const LOGO_PIX = {
     Volta: [[2, 2], [1, 3], [2, 3], [1, 4]], 'Le Lézard': [[1, 3], [2, 3], [3, 3], [1, 2]], Nordik: [[1, 2], [2, 1], [3, 2], [2, 3]],
     Rivage: [[1, 3], [2, 2], [3, 3], [4, 2]], Urbain: [[2, 4], [2, 5], [3, 6], [4, 6], [5, 5], [5, 4]],
-    'Félin': [[2, 2], [1, 3], [2, 3], [3, 3]], 'Comète': [[3, 2], [2, 3], [1, 4], [3, 3]],
+    'Félin': [[2, 2], [1, 3], [2, 3], [3, 3]], 'Comète': [[3, 2], [2, 3], [1, 4], [3, 3]], Adidos: [[1, 3], [2, 3], [3, 2], [3, 3]],
 };
 function logoPixels(brand, where) {
     return (LOGO_PIX[brand] || []).map(([x, y]) => where === 'body' ? [20 + x, 20 + y] : where === 'leg' ? [4 + Math.min(x, 3), 21 + y] : where === 'shoe' ? [Math.min(x, 3), 29 + Math.min(y, 1) % 2] : [8 + 3 + (x % 2), 9]);

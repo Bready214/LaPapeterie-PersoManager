@@ -14,6 +14,16 @@ public final class ClientModEvents implements ClientModInitializer {
     public void onInitializeClient() {
         ClientNet.register();
         ClothingLayer.registerDefinitions();
+        var hood = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.hood", org.lwjgl.glfw.GLFW.GLFW_KEY_H, "key.categories.persomanager"));
+        var cap = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(new net.minecraft.client.KeyMapping("key.persomanager.cap", org.lwjgl.glfw.GLFW.GLFW_KEY_J, "key.categories.persomanager"));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (hood.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(0);
+            while (cap.consumeClick()) if (mc.player != null) ClientNet.toggleWorn(1);
+        });
+        for (var en : com.persomanager.clothing.Clothes.TINT.entrySet()) { // déclinaisons de couleur : calque 1 de l'icône teint
+            int c = en.getValue();
+            net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((s, i) -> i == 1 ? c : -1, com.persomanager.clothing.Clothes.BY_ID.get(en.getKey()).get());
+        }
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> ClientEvents.onLogout());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer instanceof PlayerRenderer r) {

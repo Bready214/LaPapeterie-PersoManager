@@ -37,7 +37,10 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
     private static final float HAT_R = 4.68f;
 
     /** Une boîte centrée en (x,y,z), tournée, avec une nuance de couleur ; {@code top} = cachée sous un chapeau. */
-    private record Piece(float yTop, ModelPart part, float shade) {}
+    private record Piece(float yTop, ModelPart part, float shade, boolean front) {}
+
+    /** Valeur de {@code cut} : capuche relevée, seules les mèches de devant (frange, mèches sur les épaules) restent. */
+    static final float HOOD = 1000f;
 
     private static final List<List<Piece>> STYLES = new ArrayList<>();
 
@@ -66,7 +69,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
             int u = 0, v = 0; // même zone de texture partout : teinte homogène
             mesh.getRoot().addOrReplaceChild("x", CubeListBuilder.create().texOffs(u, v).addBox(-w / 2, -h / 2, -d / 2, w, h, d),
                     PartPose.offsetAndRotation(x + w / 2, y + h / 2, z + d / 2, rx, ry, rz));
-            out.add(new Piece(yTop, LayerDefinition.create(mesh, 64, 64).bakeRoot(), 0.97f + (shade - 0.95f) * 0.25f)); // nuance très légère
+            out.add(new Piece(yTop, LayerDefinition.create(mesh, 64, 64).bakeRoot(), 0.97f + (shade - 0.95f) * 0.25f, z < -3.0f)); // nuance très légère
         }
 
         /** Calotte : fine couche sur le dessus du crâne. */
@@ -279,7 +282,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         if (id == null || id.isEmpty()) return 0.5f;
         return HAT_BOTTOM.computeIfAbsent(id, k -> {
             try (var in = net.minecraft.client.Minecraft.getInstance().getResourceManager()
-                    .open(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + k + ".png"));
+                    .open(new ResourceLocation(PersoManager.MODID, "textures/clothing/" + ClothingLayer.fabricFile(k) + ".png"));
                  var img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
                 float sc = img.getWidth() / 64f; // 32 px (qualité Très basse) à 512 px
                 int last = -1, w = Math.round(32 * sc), rows = Math.max(1, Math.round(sc));
@@ -303,9 +306,10 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         CharacterData d = CharacterStore.of(p);
         if (d == null || d.headMode != 1 || d.hairStyle <= 0 || d.hairStyle >= STYLES.size()) return;
         String hatId = ClothingLayer.wornId(p, d, ClothingSlot.HEAD);
-        boolean hat = hatId != null && !hatId.isEmpty();
+        boolean hat = hatId != null && !hatId.isEmpty() && !com.persomanager.clothing.ClothingItem.stowed(com.persomanager.clothing.Clothes.worn(p, ClothingSlot.HEAD));
         float cut = hat ? hatBottom(hatId) : -99f;
         if (!hat && !p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()) cut = 0.5f; // casque/armure : toute la tête
+        if (ClothingLayer.hoodUp(p)) cut = HOOD;
 
         M m = getParentModel();
         if (!m.head.visible && !m.head.skipDraw) return;
@@ -323,7 +327,7 @@ public class HairLayer<T extends net.minecraft.world.entity.LivingEntity, M exte
         ps.pushPose();
         head.translateAndRotate(ps);
         for (Piece pc : STYLES.get(style)) {
-            if (pc.yTop < cut) continue;
+            if (cut == HOOD ? !pc.front : pc.yTop < cut) continue;
             ModelPart part = pc.part;
             part.resetPose();
             float k = pc.shade;

@@ -1,4 +1,4 @@
 {
-  "icon": "persomanager:textures/slot/clothing_top.png",
+  "icon": "persomanager:slot/clothing_top",
   "drop_rule": "KEEP"
 }

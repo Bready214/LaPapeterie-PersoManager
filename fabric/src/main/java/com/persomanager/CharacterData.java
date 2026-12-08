@@ -26,7 +26,7 @@ public class CharacterData {
     public int hairStyle = 1, eyeColor = 0x4A7BB5, eyeY = 4, eyeGap = 2, brows = 0, mouth = 0, beard = 0, marks = 0, eyeShape = 0, eyeSize = 2, nose = 1, noseY = 3, mouthSize = 2;
     /** Hauteur de la bouche, indépendante des yeux : centre à 5 + 0,5 × mouthY pixels du haut du visage (0..5). */
     public int mouthY = 3;
-    public static final int HAIR_STYLES = 24, BROWS = 3, MOUTHS = 11, EYE_SHAPES = 9, NOSES = 6, BEARDS = 4, MARKS = 3;
+    public static final int HAIR_STYLES = 24, BROWS = 5, MOUTHS = 11, EYE_SHAPES = 9, NOSES = 6, BEARDS = 6, MARKS = 5;
     public String firstName = "";
     public String lastName = "";
     /** État civil (rempli à la création, sert à la carte d'identité MinePhone). */

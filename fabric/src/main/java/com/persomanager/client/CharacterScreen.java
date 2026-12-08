@@ -52,8 +52,8 @@ public class CharacterScreen extends Screen {
     private static final int[] SKIN = {0xFFFFFF, 0xFFE3D0, 0xF3C9A8, 0xE8B894, 0xD9A07A, 0xC68A5C,
             0xA86F45, 0x8D5A3B, 0x6E4430, 0x5A3825, 0x3F271A, 0xB5D6FF};
     private static final int[] HAIR = {0x1C1A1A, 0x3B2A20, 0x6A4A32, 0x8C5A35, 0x93391F, 0xC2502A,
-            0xA8834F, 0xE0C27A, 0xEDE3C8, 0x9A9A9A, 0xF0F0F0, 0x3A6FD8, 0xD85AA0, 0x46A86A};
-    private static final int[] EYES = {0x2A1A12, 0x5A3A22, 0x8A6A2A, 0x3E7D3A, 0x4A7BB5, 0x8EC5E8, 0x8A939B, 0x7A4A9A};
+            0xA8834F, 0xE0C27A, 0xEDE3C8, 0x9A9A9A, 0xF0F0F0, 0x3A6FD8, 0xD85AA0, 0x46A86A, 0x6E2618, 0xF4EAC8, 0x8C8478, 0x2A2440};
+    private static final int[] EYES = {0x2A1A12, 0x5A3A22, 0x8A6A2A, 0x3E7D3A, 0x4A7BB5, 0x8EC5E8, 0x8A939B, 0x7A4A9A, 0x7A6030, 0xB0782A, 0x6A8A6E, 0x1E2E5A};
 
     private final CharacterData data;
     private final boolean firstTime;
@@ -70,6 +70,9 @@ public class CharacterScreen extends Screen {
     private String pass2 = "";
     /** Catégorie de vêtements ouverte dans la Tenue (null = liste des 4 catégories). */
     private ClothingSlot open;
+    /** Sous-catégorie du Visage, choisie dans la barre du haut. */
+    private static final String[] FACE_SUBS = {"Cheveux", "Yeux", "Sourcils", "Nez", "Bouche", "Barbe", "Signes"};
+    private int sub;
 
     // Mise en page
     private boolean compact;
@@ -152,6 +155,18 @@ public class CharacterScreen extends Screen {
             addRenderableWidget(new Btn(m + 8, by, side - 16, 20, firstTime ? "Créer" : "Enregistrer", Style.ACCENT, null, this::trySave));
             if (!firstTime) addRenderableWidget(new Btn(m + 8, by - 24, side - 16, 20, "Annuler", Style.GHOST, null, this::onClose));
             viewTop = top + 46;
+        }
+        // Sélecteur de catégorie en haut du contenu (Visage : cheveux, yeux… ; Tenue : tête, haut…)
+        String[] subs = page == Page.VISAGE ? FACE_SUBS : page == Page.TENUE && firstTime ? java.util.Arrays.stream(ClothingSlot.values()).map(s -> s.label).toArray(String[]::new) : null;
+        if (subs != null) {
+            int n = subs.length, gap = 2, bw = (cw + gap) / n - gap, sy = viewTop;
+            for (int i = 0; i < n; i++) {
+                int k = i;
+                String label = Ui.fit(font, subs[i], bw - 4);
+                if (page == Page.VISAGE) addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> sub == k, () -> { sub = k; scroll = 0; rebuildWidgets(); }));
+                else addRenderableWidget(new Btn(cx + i * (bw + gap), sy, bw, 16, label, Style.CHIP, () -> open == ClothingSlot.values()[k], () -> { open = ClothingSlot.values()[k]; scroll = 0; rebuildWidgets(); }));
+            }
+            viewTop += 20;
         }
         viewBottom = bottom - 16;
 
@@ -341,10 +356,19 @@ public class CharacterScreen extends Screen {
     }
 
     private void pageVisage() {
-        section("Coiffure");
-        hairTiles();
-        section("Couleur des cheveux");
-        swatches(HAIR, () -> data.hairColor, c -> data.hairColor = c);
+        switch (sub) {
+            case 0 -> { section("Coiffure"); hairTiles(); section("Couleur des cheveux"); swatches(HAIR, () -> data.hairColor, c -> data.hairColor = c); }
+            case 1 -> visageEyes();
+            case 2 -> { section("Sourcils"); lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 2.6f, 1); }
+            case 3 -> { section("Nez"); lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
+                slider("Hauteur du nez", 0, 6, data.noseY, v -> data.noseY = (int) Math.round(v), v -> Math.round(v) + 1 + " / 7"); }
+            case 4 -> visageMouth();
+            case 5 -> { section("Barbe"); lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1f, 0); }
+            default -> { section("Signes particuliers"); chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i); }
+        }
+    }
+
+    private void visageEyes() {
         section("Yeux");
         lookTiles(FaceBuilder.EYE_NAMES, 1, () -> data.eyeShape, i -> data.eyeShape = i, (d, i) -> d.eyeShape = i, 0f, 2.6f, 1);
         lookTiles(new String[]{"Très petits", "Petits", "Normaux", "Grands", "Très grands"}, 5, () -> data.eyeSize, i -> data.eyeSize = i, (d, i) -> d.eyeSize = i, 0f, 2.6f, 1);
@@ -352,19 +376,13 @@ public class CharacterScreen extends Screen {
         y += 2;
         slider("Hauteur des yeux", 0, 8, data.eyeY, v -> data.eyeY = Math.round(v), v -> Math.round(v) + 1 + " / 9");
         slider("Écart des yeux", 0, 6, data.eyeGap, v -> data.eyeGap = Math.round(v), v -> Math.round(v) + 1 + " / 7");
-        section("Sourcils");
-        lookTiles(FaceBuilder.BROW_NAMES, 3, () -> data.brows, i -> data.brows = i, (d, i) -> d.brows = i, 0f, 2.6f, 1);
-        section("Nez");
-        lookTiles(FaceBuilder.NOSE_NAMES, 6, () -> data.nose, i -> data.nose = i, (d, i) -> d.nose = i, 0f, 2.6f, 3);
-        slider("Hauteur du nez", 0, 6, data.noseY, v -> data.noseY = (int) Math.round(v), v -> Math.round(v) + 1 + " / 7");
+    }
+
+    private void visageMouth() {
         section("Bouche");
         lookTiles(FaceBuilder.MOUTH_NAMES, 2, () -> data.mouth, i -> data.mouth = i, (d, i) -> d.mouth = i, 0f, 2.6f, 2);
         slider("Hauteur", 0, 5, data.mouthY, v -> data.mouthY = (int) Math.round(v), v -> new String[]{"Très haute", "Haute", "Assez haute", "Normale", "Basse", "Très basse"}[(int) Math.round(v)]);
         slider("Taille de la bouche", 0, 4, data.mouthSize, v -> data.mouthSize = (int) Math.round(v), v -> new String[]{"Très petite", "Petite", "Normale", "Grande", "Très grande"}[(int) Math.round(v)]);
-        section("Barbe");
-        lookTiles(FaceBuilder.BEARD_NAMES, 4, () -> data.beard, i -> data.beard = i, (d, i) -> d.beard = i, 20f, 1f, 0);
-        section("Signes particuliers");
-        chips(FaceBuilder.MARK_NAMES, () -> data.marks, i -> data.marks = i);
     }
 
     private void pagePeau() {

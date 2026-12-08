@@ -59,13 +59,21 @@ final class FaceHD {
         int bc = FaceBuilder.mul(hair, 0.8f);
         for (int i = 0; i < 2; i++) {
             float ex = i == 0 ? lex : rex, dir = i == 0 ? -1 : 1;
-            float th = d.brows == 1 ? 1.6f : d.brows == 2 ? 1.1f : d.female() ? 0.75f : 1.05f;
-            for (float t = -1; t <= 1; t += 0.02f) {
+            float th = d.brows == 1 ? 1.6f : d.brows == 4 ? 2.0f : d.brows == 2 ? 1.1f : d.female() ? 0.75f : 1.05f;
+            for (float t = -1; t <= 1; t += 0.02f) { // fond doux
                 float bx = ex + t * 3.6f;
-                float arch = d.brows == 2 ? 1.6f * (1 - t * t) : 0.7f * (1 - t * t);
+                float arch = d.brows == 2 ? 1.6f * (1 - t * t) : d.brows == 3 ? 0.15f : 0.7f * (1 - t * t);
                 float by = eyeCy - 3.9f - arch + (t * dir > 0 ? 0.3f : 0) ;
                 float w = th * (0.6f + 0.4f * (1 - Math.abs(t + dir * 0.3f)));
-                disc(fx, fy, bx, by, Math.max(0.45f, w * 0.5f), bc, 0.85f);
+                disc(fx, fy, bx, by, Math.max(0.45f, w * 0.5f), bc, 0.45f);
+            }
+            for (int h = 0; h < 46; h++) { // poils : penchés vers l'extérieur, plus denses côté nez
+                float t = -1 + 2 * hash(h, 31 + i), bx = ex + t * 3.6f;
+                float arch = d.brows == 2 ? 1.6f * (1 - t * t) : d.brows == 3 ? 0.15f : 0.7f * (1 - t * t);
+                float by = eyeCy - 3.9f - arch + (t * dir > 0 ? 0.3f : 0) + (hash(h, 7 + i) - 0.5f) * th;
+                float ang = dir * (0.35f + 0.9f * (t * dir + 1) / 2) + (d.brows == 4 ? (hash(h, 3) - 0.5f) * 1.2f : 0), len = 1.1f + hash(h, 5) * 0.9f;
+                int col = FaceBuilder.mul(hair, 0.55f + 0.45f * hash(h, 9 + i));
+                for (float s = 0; s < len; s += 0.35f) plot(fx, fy, (int) (bx + Math.sin(ang) * s), (int) (by - Math.cos(ang) * s * 0.6f), col, 0.7f);
             }
         }
         // nez : narines
@@ -85,6 +93,16 @@ final class FaceHD {
             disc(fx, fy, px, py, 0.4f, FaceBuilder.mul(tone, 0.78f), 0.35f);
         }
         if (d.marks == 2) disc(fx, fy, 6.5f * S, mouthCy, 0.8f, 0x3A2418, 1f);
+        if (d.marks == 3) for (float t = 0; t < 1; t += 0.03f) { // cicatrice en travers du sourcil droit
+            float px = rex - 1.5f + t * 4, py = eyeCy - 7 + t * 6;
+            plot(fx, fy, (int) px, (int) py, FaceBuilder.mix(tone, 0xE8B0A8, 0.5f), 0.9f);
+            plot(fx, fy, (int) px + 1, (int) py, FaceBuilder.mul(tone, 0.82f), 0.5f);
+        }
+        if (d.marks == 4) for (int sgn = -1; sgn <= 1; sgn += 2) { // fossettes
+            float px = 4 * S + sgn * 6.2f;
+            disc(fx, fy, px, mouthCy - 0.4f, 0.5f, FaceBuilder.mul(tone, 0.8f), 0.5f);
+            plot(fx, fy, (int) px, (int) (mouthCy + 0.6f), FaceBuilder.mul(tone, 0.86f), 0.4f);
+        }
 
         // 4. Cheveux : mèches, pointes irrégulières en bas de chaque zone
         for (int y = 0; y < 16 * S; y++) for (int x = 0; x < 64 * S; x++) {
@@ -100,9 +118,12 @@ final class FaceHD {
             boolean topFace = oy < 8;
             float a = topFace ? y : x;                                  // les mèches suivent la longueur
             float str = (float) Math.sin(a * 1.9f + hash((int) (topFace ? x : y) / 2, 11) * 6.3f);
-            float k = (0.86f + 0.12f * str + 0.08f * hash(x, y)) * (oy >= 8 && ox % 32 >= 24 ? 0.88f : 1f);
+            float fine = (float) Math.sin(a * 4.3f + hash((int) (topFace ? x : y), 17) * 6.3f);       // fibres
+            float sheen = topFace ? 0 : 0.12f * (float) Math.max(0, Math.sin((y - S * 9.5f) * 0.55f)) * (0.5f + 0.5f * str); // reflet en bande
+            float root = topFace ? 0.92f : 1f;                                                            // racines plus sombres sur le dessus
+            float k = (0.84f + 0.1f * str + 0.05f * fine + 0.06f * hash(x, y) + sheen) * root * (oy >= 8 && ox % 32 >= 24 ? 0.88f : 1f);
             int base = get(x, y);
-            set(x, y, FaceBuilder.mix(base, FaceBuilder.mul(hair, k), 0.6f));
+            set(x, y, FaceBuilder.mix(base, FaceBuilder.mul(hair, k), 0.75f));
         }
         NativeImage r = out;
         out = null;
@@ -123,13 +144,24 @@ final class FaceHD {
             if (e > 1.25f || e > 1f && dy > 0) continue;                 // trait de paupière seulement en haut
             int c;
             float ir = (float) Math.hypot(x + 0.5f - cx, y + 0.5f - cy);
+            float irisR = (sh == 7 ? 1.9f : 1.55f) * k;
             if (e <= 1f) {
-                if (ir < 0.6f * k) c = 0x141414;
-                else if (ir < 1.55f * k) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.2f * k ? 0.35f : 0.05f);
-                else c = dy < -0.45f ? 0xDCD6D0 : 0xF0ECE8;
-                if (Math.abs(x + 0.5f - (cx - 0.7f)) < 0.5f && Math.abs(y + 0.5f - (cy - 0.6f)) < 0.5f) c = 0xFFFFFF;
-            } else c = lid;
-            if (sh == 7 && e <= 1f && ir < 1.9f * k && ir >= 0.6f * k) c = FaceBuilder.mix(d.eyeColor, 0x000000, ir > 1.5f * k ? 0.4f : 0.05f); // grand iris
+                float ang = (float) Math.atan2(y + 0.5f - cy, x + 0.5f - cx), fib = hash((int) ((ang + 3.2f) * 9), 21);
+                if (ir < 0.6f * k) c = 0x0E0E10;
+                else if (ir < irisR) {
+                    float rr = ir / irisR;
+                    c = FaceBuilder.mul(d.eyeColor, 0.8f + 0.4f * fib);                                         // fibres radiales
+                    if (rr < 0.55f) c = FaceBuilder.mix(c, FaceBuilder.mul(d.eyeColor, 1.35f), 0.45f);      // collerette claire
+                    if (rr > 0.8f) c = FaceBuilder.mix(c, 0x101010, (rr - 0.8f) * 3f);                      // anneau limbal
+                    if (dy < -0.35f) c = FaceBuilder.mul(c, 0.8f);                                          // ombre de la paupière
+                } else {
+                    c = dy < -0.45f ? 0xD8D0CA : 0xF2EEEA;
+                    if (Math.abs(dx) > 0.75f) c = FaceBuilder.mix(c, 0xE8C8C0, 0.4f);                        // coins rosés
+                    if (dx * side < -0.85f) c = 0xD89A98;                                                    // caroncule
+                }
+                if (Math.hypot(x + 0.5f - (cx - 0.7f * k), y + 0.5f - (cy - 0.6f * k)) < 0.55f) c = 0xFFFFFF;   // reflets
+                else if (Math.hypot(x + 0.5f - (cx + 0.6f * k), y + 0.5f - (cy + 0.5f * k)) < 0.35f) c = FaceBuilder.mix(c, 0xFFFFFF, 0.6f);
+            } else c = FaceBuilder.mul(lid, dx * side > 0.3f ? 0.8f : 1f);                                    // ligne de cils plus marquée au coin externe
             if (sh == 5 && e <= 1f && dy < -0.05f) c = dy > -0.35f ? lid : FaceBuilder.mul(tone, 0.82f); // paupière mi-close
             plot(fx, fy, x, y, c, e > 1f ? 0.75f : 1f);
         }

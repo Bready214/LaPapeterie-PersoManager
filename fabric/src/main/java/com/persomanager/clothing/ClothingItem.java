@@ -28,5 +28,59 @@ public class ClothingItem extends dev.emi.trinkets.api.TrinketItem {
         if (brand != null) tip.add(Component.literal("Marque : " + brand).withStyle(ChatFormatting.GOLD));
         tip.add(Component.literal("Clic droit sur un PNJ pour l'habiller").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.literal("Clic droit pour l'enfiler").withStyle(ChatFormatting.DARK_GRAY));
+        if (reversible()) tip.add(Component.literal("Maj + clic droit : visière devant / derrière").withStyle(ChatFormatting.DARK_GRAY));
+        if (hoodable()) tip.add(Component.literal("Maj + clic droit : capuche " + (hooded(stack) ? "relevée" : "baissée")).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** Sweats à capuche : Maj + clic droit relève ou baisse la capuche (gardé sur l'objet). */
+    public boolean hoodable() { return id.matches("(sweat|veste_tech|veste_adidos|veste_lezard|veste_volta).*"); }
+
+    /** Casquette rangée (touche) : reste dans son emplacement mais n'est plus dessinée. */
+    public static boolean stowed(ItemStack stack) {
+        return stack.getItem() instanceof ClothingItem && stack.hasTag() && stack.getTag().getBoolean("Rangee");
+    }
+
+    /** Touche du joueur : 0 = relever/baisser la capuche du haut porté, 1 = mettre/enlever le couvre-chef porté. */
+    public static void toggleWorn(net.minecraft.server.level.ServerPlayer p, int what) {
+        ClothingSlot slot = what == 0 ? ClothingSlot.TOP : ClothingSlot.HEAD;
+        ItemStack worn = Clothes.worn(p, slot);
+        if (!(worn.getItem() instanceof ClothingItem ci)) { p.displayClientMessage(Component.literal(what == 0 ? "Aucun haut porté" : "Aucun couvre-chef porté"), true); return; }
+        if (what == 0 && !ci.hoodable()) { p.displayClientMessage(Component.literal("Ce haut n'a pas de capuche"), true); return; }
+        ItemStack s = worn.copy();
+        String key = what == 0 ? "Capuche" : "Rangee";
+        boolean on = !s.getOrCreateTag().getBoolean(key);
+        s.getOrCreateTag().putBoolean(key, on);
+        Clothes.equip(p, slot, s);
+        p.displayClientMessage(Component.literal(what == 0 ? (on ? "Capuche relevée" : "Capuche baissée") : (on ? "Couvre-chef enlevé" : "Couvre-chef remis")), true);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.1f);
+    }
+
+    public static boolean hooded(ItemStack stack) {
+        return stack.getItem() instanceof ClothingItem ci && ci.hoodable() && stack.hasTag() && stack.getTag().getBoolean("Capuche");
+    }
+
+    /** Casquettes : Maj + clic droit les tourne (visière devant ou derrière) ; l'état est gardé sur l'objet. */
+    public boolean reversible() { return id.startsWith("casquette"); }
+
+    public static boolean reversed(ItemStack stack) {
+        return stack.getItem() instanceof ClothingItem ci && ci.reversible() && stack.hasTag() && stack.getTag().getBoolean("Envers");
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (reversible() && player.isShiftKeyDown()) {
+            stack.getOrCreateTag().putBoolean("Envers", !stack.getOrCreateTag().getBoolean("Envers"));
+            if (level.isClientSide) player.displayClientMessage(Component.literal(reversed(stack) ? "Casquette tournée" : "Casquette remise droite"), true);
+            player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.6f, 1.3f);
+            return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+        if (hoodable() && player.isShiftKeyDown()) {
+            stack.getOrCreateTag().putBoolean("Capuche", !stack.getOrCreateTag().getBoolean("Capuche"));
+            if (level.isClientSide) player.displayClientMessage(Component.literal(hooded(stack) ? "Capuche relevée" : "Capuche baissée"), true);
+            player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.6f, 0.9f);
+            return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+        return super.use(level, player, hand);
     }
 }

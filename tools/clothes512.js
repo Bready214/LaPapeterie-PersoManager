@@ -3,7 +3,7 @@
 // Les autres tailles (256, 128, 64, 32) sont des réductions de celle-ci.
 'use strict';
 const path = require('path');
-const L = require(path.resolve(__dirname, '../../../LaPapeterie-Qualite/tools/scratch/lib.js'));
+const L = require(path.resolve(__dirname, '../../LaPapeterie-Qualite-main/tools/scratch/lib.js'));
 const RC = require('./realistic_clothes');
 const {Canvas, fbm, hash} = L;
 
@@ -33,7 +33,15 @@ const ACC = {
     baskets_lezard: {sole: 'E8E8E8', accent: '2E9E4F'}, baskets_volta_noires: {sole: 'F4F4F4', accent: 'F2F2F2', laces: 'F2F2F2'},
     chaussures_cuir: {sole: '1A120C', laces: '18181A'}, mocassins: {sole: '2A1A0E'}, chaussures_ville: {sole: '1A120C', laces: '3A2416'},
     bottes_marron: {sole: '2A1A0E', cuff: '8A5A30'}, rangers: {sole: '0E0E0E', laces: '3A3A3A', top: 5}, bottes_nordik: {sole: '2A1A0E', fur: 'E8E0D0'},
-    bottines: {sole: '1E140C', top: 4, laces: '2A1A10'}, robe_tournesol: {print: 'sunflower'}, bob_tournesol: {print: 'sunflower'},
+    bottines: {sole: '1E140C', top: 4, laces: '2A1A10'},
+    // ensembles « tech » (veste zippée à passepoils en chevron, jogging à découpes) et sweat à bandes d'épaule
+    veste_tech_rose: {zip: true, tech: '17171A', strings: false}, veste_tech_noire: {zip: true, tech: '7A7A80', strings: false}, veste_tech_grise: {zip: true, tech: '17171A', strings: false},
+    jogging_tech_rose: {tech: '17171A', stripe: null}, jogging_tech_noir: {tech: '7A7A80', stripe: null}, jogging_tech_gris: {tech: '17171A', stripe: null},
+    sweat_bandes_marine: {bands: ['E6DCC4', '1A2633'], strings: false, arc: 'RIVAGE'}, sweat_bandes_noir: {bands: ['F2F2F2', '1A1A1C'], strings: false, arc: 'URBAIN'}, robe_tournesol: {sun: true}, bob_tournesol: {sun: true}, crop_top_tournesol: {sun: true}, pantalon_tournesol: {sun: true},
+    // ensembles de marque : 3 bandes Adidos, survêtement Le Lézard (liseré), Volta (bande unique large)
+    veste_adidos_noir: {zip: true, s3: 'F2F2F2', strings: false}, jogging_adidos_noir: {s3: 'F2F2F2', stripe: null}, baskets_adidos_blanches: {s3: '1E1E22', accent: null},
+    veste_lezard_vert: {zip: true, piping: 'F2F2F2', strings: false}, jogging_lezard_vert: {piping: 'F2F2F2', stripe: null},
+    veste_volta_noir: {zip: true, wide: 'F2F2F2', strings: false}, jogging_volta_ens_noir: {wide: 'F2F2F2', stripe: null},
 };
 const LOGO_COLOR = {sweat_volta: '1E1E22', chemise_lin_rivage: '6A8CA8', sweat_urbain: 'F2C200', baskets_volta: '1E1E22'};
 
@@ -57,6 +65,22 @@ const plaid = (main, c2, c3) => (u, v) => {
     const fu = (u / 2.4) % 1, fv = (v / 2.4) % 1, a = fu < 0.36, b = fv < 0.36, thin = Math.abs(fu - 0.68) < 0.04 || Math.abs(fv - 0.68) < 0.04;
     return a && b ? c3 : a || b ? mixc(main, c2, 0.75) : thin ? mixc(main, c3, 0.5) : main;
 };
+/** Tournesols imprimés partout : grosses fleurs jaunes à cœur brun, feuilles vertes, sur fond crème. */
+const sunflowers = main => (u, v) => {
+    const s = 3.1, cx = Math.floor(u / s), cy = Math.floor(v / s);
+    let best = main;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const fx = (cx + i + 0.25 + 0.5 * hash(cx + i, cy + j, 7)) * s, fy = (cy + j + 0.25 + 0.5 * hash(cx + i, cy + j, 8)) * s;
+        const dx = u - fx, dy = v - fy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), rot = hash(cx + i, cy + j, 9) * 6;
+        if (r < 0.36) return ((u * 9 | 0) + (v * 9 | 0)) % 2 ? [74, 44, 20] : [104, 66, 30];
+        if (r < 0.42) return [60, 36, 16];
+        const pr = 0.95 * (0.7 + 0.3 * Math.abs(Math.cos((a + rot) * 6)));
+        if (r < pr) return r > pr - 0.08 ? [214, 140, 10] : (Math.cos((a + rot) * 12) > 0 ? [250, 196, 28] : [242, 176, 20]);
+        const la = rot + 2.2, lx = dx * Math.cos(la) + dy * Math.sin(la), ly = -dx * Math.sin(la) + dy * Math.cos(la);
+        if (lx > 0.8 && ((lx - 1.35) / 0.55) ** 2 + (ly / 0.24) ** 2 < 1) best = Math.abs(ly) < 0.03 ? [40, 92, 34] : [62, 128, 48];
+    }
+    return best;
+};
 const floral = (main, petal, heart) => (u, v) => {
     const s = 2.2, cx = Math.floor(u / s), cy = Math.floor(v / s);
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
@@ -79,7 +103,16 @@ function topPainter(kind, o) {
     const strap = kind === 'tank' || kind === 'dress';
     return ({part, f, w, h}, lx, ly, u, v) => {
         let c = o.pattern ? o.pattern(u, v) : m;
+        const T = o.tech && H(o.tech);
         if (part === 'body') {
+            if (T && (f === 'F' || f === 'B') && ly > 11.55) return {c: T, m: 'flat'};
+            if (T && f === 'F') {
+                const cx0 = lx - w / 2, ax0 = Math.abs(cx0);
+                if (ax0 < 0.14) return {c: T, m: 'flat'};                                  // bande de la fermeture
+                if (Math.abs(ly - (4.4 + (4 - ax0) * 0.42)) < 0.12 && ax0 > 0.14) return {c: T, m: 'flat'}; // chevron poitrine
+                if (lx > 0.7 && lx < 2.4 && Math.abs(ly - 3.1) < 0.07) return {c: T, m: 'flat'}; // zip de poche poitrine
+            }
+            if (T && (f === 'R' || f === 'L') && Math.abs(lx - 2) < 0.08) return {c: T, m: 'flat'}; // couture de côté passepoilée
             if (f === 'BOT') return bodyLen >= 12 ? dk(0.8) : null;
             if (ly > bodyLen) return null;
             const cx = lx - w / 2, ax = Math.abs(cx);
@@ -147,6 +180,16 @@ function topPainter(kind, o) {
         if (sleeve < 12 && ly > sleeve - (o.rolled ? 1.2 : 0.4)) return o.rolled ? mulc(c, 1.08 - 0.15 * ((ly * 4) % 1 < 0.2)) : mulc(c, 0.88);
         if (sleeve >= 12 && ly > 11) return rib ? {c: mulc(c, 0.92), m: 'rib'} : mulc(c, ly < 11.15 ? 0.75 : 0.97);
         const outer = (part === 'rarm') === (f === 'R');
+        if (T && ly > 11.5) return {c: T, m: 'flat'};
+        if (o.bands && f !== 'BOT' && f !== (part === 'rarm' ? 'L' : 'R')) { // deux bandes claires, liseré foncé au milieu, de l'épaule au poignet
+            const d = Math.abs(lx - 2), B = o.bands.map(H);
+            if (d < 0.18) return {c: B[1], m: 'flat'};
+            if (d < 1.15) return {c: mulc(B[0], 0.97 + 0.03 * Math.sin(ly * 3)), m: 'rib'};
+            if (d < 1.32) return {c: B[1], m: 'flat'};
+        }
+        if (o.s3 && outer && [0.85, 2, 3.15].some(p => Math.abs(lx - p) < 0.3)) return {c: H(o.s3), m: 'flat'};
+        if (o.piping && outer && Math.abs(lx - 2) < 0.12) return {c: H(o.piping), m: 'flat'};
+        if (o.wide && outer && Math.abs(lx - 2) < 0.7) return {c: Math.abs(lx - 2) > 0.55 ? mulc(H(o.wide), 0.85) : H(o.wide), m: 'flat'};
         if (kind === 'track' && outer && (Math.abs(lx - 1.3) < 0.22 || Math.abs(lx - 2.5) < 0.22)) return {c: o.stripe || contrast(m), m: 'flat'};
         if (kind === 'puffer') { const t = ((ly - 0.4) / 3.2) % 1; return mulc(c, 0.8 + 0.3 * Math.sin(Math.max(0, t) * Math.PI)); }
         return c;
@@ -177,6 +220,14 @@ function legsPainter(kind, o) {
         // bas : revers ou bord-côte
         if (ly > len - 0.6 && (o.cuff || /jogging/.test(o.root))) return /jogging/.test(o.root) ? {c: mulc(c, 0.9), m: 'rib'} : mulc(c, ly < len - 0.5 ? 0.75 : 1.05);
         if (ly > len - 0.12) return mulc(c, 0.8);
+        if (o.tech) { // découpes : genou incurvé devant, empiècement de cuisse sur le côté
+            if (f === 'F' && Math.abs(ly - (6.4 - 0.5 * Math.sin(lx * 0.8))) < 0.08) return mulc(c, 0.74);
+            if (outer && Math.abs(lx - (1.2 + ly * 0.12)) < 0.07 && ly < 6.4) return mulc(c, 0.76);
+            if (outer && lx > 0.7 && lx < 2.4 && Math.abs(ly - 2.2) < 0.06) return {c: H(o.tech), m: 'flat'}; // zip de poche
+        }
+        if (o.s3 && outer && [0.85, 2, 3.15].some(p => Math.abs(lx - p) < 0.3)) return {c: H(o.s3), m: 'flat'};
+        if (o.piping && outer && Math.abs(lx - 2) < 0.12) return {c: H(o.piping), m: 'flat'};
+        if (o.wide && outer && Math.abs(lx - 2) < 0.7) return {c: Math.abs(lx - 2) > 0.55 ? mulc(H(o.wide), 0.85) : H(o.wide), m: 'flat'};
         // bandes du jogging
         if (o.stripe && outer && (Math.abs(lx - 1.4) < 0.24 || Math.abs(lx - 2.6) < 0.24)) return {c: H(o.stripe), m: 'flat'};
         if (f === 'F') {
@@ -238,6 +289,10 @@ function feetPainter(kind, o) {
             if (leather && ly > 10.4) c = mulc(c, 1 + 0.35 * Math.max(0, 1 - Math.hypot(lx - 1.6, ly - 10.9) / 0.9)); // cuir ciré
         }
         if (f === 'B' && kind === 'sneaker') return mulc(H(o.accent) || c, ly > 10 ? 1 : 0.95);
+        if (kind === 'sneaker' && o.s3 && (f === 'R' || f === 'L') && ly > 8.6 && ly < 11.2) { // trois bandes obliques
+            const q = (lx - 1.0) + (ly - 8.6) * 0.55;
+            if (lx > 0.9 && lx < 3.3 && [0.2, 0.75, 1.3].some(p => Math.abs(q - p) < 0.13)) return {c: H(o.s3), m: 'leather'};
+        }
         if (outer && kind === 'sneaker' && o.accent) { // bande décorative sur le côté extérieur
             const d = Math.abs((ly - 10.2) - (lx - 2) * -0.3);
             if (d < 0.32 && lx > 0.5 && lx < 3.6) return {c: H(o.accent), m: 'leather'};
@@ -260,7 +315,7 @@ function headPainter(kind, o) {
         }
         const depth = {cap: 2.9, beanie: 3.7, fedora: 2.7, bucket: 2.9, beret: 1, helmet: 2.9, bandana: 2.5}[kind];
         if (ly > depth) return null;
-        let c = o.straw ? straw(m, lx, ly) : kind === 'bandana' ? paisley(m, lx, ly) : m;
+        let c = o.pattern ? o.pattern(lx * 1.6 + (f === 'F' ? 0 : 7), ly * 1.6) : o.straw ? straw(m, lx, ly) : kind === 'bandana' ? paisley(m, lx, ly) : m;
         if (kind === 'beanie') {
             if (o.stripes) c = ((ly / 0.7) | 0) % 2 ? H(o.stripes) : m;
             if (ly > 2.3) return {c: o.fold ? H(o.fold) : mulc(c, 1.06), m: 'rib'};
@@ -289,10 +344,12 @@ const MAT = {rib: 'knit', rubber: 'sneaker', metal: 'plastic', leather: 'leather
  * @param e    {id, slot, brand} du catalogue ; root = vêtement d'origine (sans recoloration)
  * @param main couleur principale [r,g,b] ; logo = couleur du logo ou null
  */
-function render({id, root, slot, brand}, main, logo, slim) {
-    const o = Object.assign({}, ACC[root] || {}, ACC[id] || {}, {main, root});
+function render({id, root, slot, brand, chain}, main, logo, slim, opt = {}) {
+    const o = Object.assign({}, ...(chain || [root, id]).map(k => ACC[k] || {}), {main, root}); // détails hérités de toute la lignée
     if (o.plaid) o.pattern = plaid(main, H(o.plaid[0]), H(o.plaid[1]));
     if (o.floral) o.pattern = floral(main, H(o.floral[0]), H(o.floral[1]));
+    if (o.sun) o.pattern = sunflowers(main);
+    if (!module.exports.noAuto) for (const k of ['s3', 'piping', 'wide']) if (o[k] && Math.abs(lumc(H(o[k])) - lumc(main)) < 70) o[k] = contrast(main); // bandes toujours visibles
     if (/^polo/.test(root)) o.polo = true, o.sleeve = 4;
     if (/chemise_jean|chemise_lin/.test(root)) o.sleeve = 8, o.rolled = true;
     if (/chemise_hawai/.test(root)) o.sleeve = 4;
@@ -304,7 +361,7 @@ function render({id, root, slot, brand}, main, logo, slim) {
     const kind = kindOf(root, id, slot);
     const P = slot === 'HEAD' ? headPainter(kind, o) : slot === 'TOP' ? topPainter(kind, o) : slot === 'LEGS' ? legsPainter(kind, o) : feetPainter(kind, o);
     const map = RC.faces(slim), base = RC.material(root), seed = [...id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) & 0xffff;
-    const cv = new Canvas(N, N);
+    const cv = new Canvas(N, N), info = opt.flat ? new Array(N * N) : null;
     cv.fill((X, Y) => {
         const u = X / K, v = Y / K, fc = map[(v | 0) * 64 + (u | 0)];
         if (!fc) return null;
@@ -312,6 +369,7 @@ function render({id, root, slot, brand}, main, logo, slim) {
         let r = P(fc, lx, ly, u, v);
         if (!r) return null;
         let col = r.c || r, mat = r.m ? MAT[r.m] : base;
+        if (info) { info[(Y | 0) * N + (X | 0)] = {fc, lx, ly, m: r.m || null, mat, kind: r.m || base}; return [col[0], col[1], col[2], 255]; }
         let k = r.m === 'flat' ? 1 + (hash(X | 0, Y | 0, seed) - 0.5) * 0.04 : RC.weave(mat, X | 0, Y | 0, seed);
         if (r.m === 'rib') k *= 1 + 0.12 * Math.cos(lx * Math.PI * 2 * 2.5);
         if (r.m === 'metal') k *= 1.1 - 0.25 * ((ly * 9) % 1);
@@ -346,13 +404,20 @@ function render({id, root, slot, brand}, main, logo, slim) {
     } else if (print === 'retro') {
         const cols = [[229, 57, 53], [255, 179, 0], [255, 255, 255], [30, 136, 229], [67, 160, 71]];
         cv.shape(L.sd.circle(24 * K, 25 * K, 2 * K), (x, y) => cols[Math.max(0, Math.min(4, Math.floor((y / K - 23) / 0.8)))], {});
-    } else if (print === 'noel') {
+    }
+    if (o.arc) { // mot-marque en arc et médaillon, comme les sweats streetwear
+        const B = H(o.bands ? o.bands[0] : 'F2F2F2'), str = o.arc, n = str.length, sz = 1.25;
+        for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) / ((n - 1) / 2 || 1), x = 24 + t * 3.0, y = 23.6 - 0.55 * Math.cos(t * 1.2); L.text(cv, str[i], x * K, y * K, sz * K, B, {weight: 0.2}); }
+        cv.shape(L.sd.ring(24 * K, 26.4 * K, 0.95 * K, 1.12 * K), () => B, {bevel: 1});
+        for (const k of [0, 1, 2]) cv.shape(L.sd.seg((23.35 + k * 0.1) * K, (26.9 - k * 0.32) * K, (24.7 - k * 0.1) * K, (25.85 + k * 0.1) * K, 0.07 * K), () => B, {});
+    }
+    if (print === 'noel') {
         cv.shape(L.sd.poly([[24 * K, 22 * K], [26.2 * K, 27.4 * K], [21.8 * K, 27.4 * K]]), () => [46, 125, 50], {bevel: 2});
         cv.shape(L.sd.rect(23.6 * K, 27.4 * K, 24.4 * K, 28.3 * K), () => [93, 64, 55], {});
         cv.shape(L.sd.circle(24 * K, 22 * K, 0.4 * K), () => [242, 194, 0], {});
         cv.fill((X, Y) => { const v = Y / K; return (v > 29.8 && v < 30.6 && ((X / K * 2) | 0) % 2) ? [240, 240, 240, 255] : null; }, 20 * K, 29.8 * K, 28 * K, 30.6 * K);
     }
-    return cv.px;
+    return info ? {px: cv.px, info, o, kind: kindOf(root, id, slot)} : cv.px;
 }
 
-module.exports = {render};
+module.exports = {render, kindOf};

@@ -13,7 +13,9 @@ const A = path.join(RES, 'assets/persomanager');
 const Q = path.join(RES, 'lapapeterie_quality');
 // niveau : taille d'un vêtement (64 de base) ; jamais sous 32
 // Ultra n'existe plus : le 512 est réservé au Réaliste, redessiné de zéro ; Haute et Très haute en sont des réductions.
-const LEVELS = {low: 32, medium: 64, high: 128, very_high: 256, realistic: 512}; // plus de 16 : very_low supprimé
+const LEVELS = {low: 32, medium: 64, high: 128, very_high: 256, realistic: 512};
+// icônes (atlas des blocs) : 256 au plus, une icône s'affiche ~32 px
+const ICON_LEVELS = {...LEVELS, realistic: 256}; // icônes d'items : 256 au plus
 const P = require('./pm512');
 { // Windows bloque parfois un fichier un instant (antivirus, indexation) : on réessaie
     const w = L.writePng;
@@ -303,7 +305,7 @@ function clothingLevels() {
     const rootOf = id => news[id] ? rootOf(news[id][1]) : id;
     const chainOf = id => news[id] ? [...chainOf(news[id][1]), id] : [id];
     // déclinaisons teintes : pas de texture propre ; le modèle fournit deux calques, _t (tissu en blanc, teint en jeu) et _d (le reste)
-    const wr = (rel, size, px, soft) => { L.writePng(path.join(RES, rel), size, size, P.down(px, 512, size, soft)); for (const [lvl, sz] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), sz, sz, sz === 512 ? px : P.down(px, 512, sz, soft)); };
+    const wr = (rel, size, px, soft) => { L.writePng(path.join(RES, rel), size, size, P.down(px, 512, size, soft)); for (const [lvl, sz] of Object.entries(soft ? ICON_LEVELS : LEVELS)) L.writePng(path.join(Q, lvl, rel), sz, sz, sz === 512 ? px : P.down(px, 512, sz, soft)); };
     const split = (a, b) => { // a : tissu blanc, b : tissu gris ; ce qui change entre les deux est le tissu
         const t = new Float32Array(a.length), d = new Float32Array(a.length);
         for (let i = 0; i < a.length; i += 4) {
@@ -341,7 +343,7 @@ function clothingLevels() {
             if (!slim) { // icône d'item : le vêtement à plat (32 en base, plus de 16)
                 const ic = P.icon(px, e), rel = 'assets/persomanager/textures/item/' + e.id + '.png';
                 L.writePng(path.join(RES, rel), 32, 32, P.down(ic, 512, 32, true));
-                for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, size === 512 ? ic : P.down(ic, 512, size, true));
+                for (const [lvl, size] of Object.entries(ICON_LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, P.down(ic, 512, size, true));
             }
         }
     }
@@ -386,7 +388,7 @@ function slotLevels() {
         }
         const rel = 'assets/persomanager/textures/slot/clothing_' + slot + '.png';
         L.writePng(path.join(RES, rel), 32, 32, P.down(out, 512, 32, true));
-        for (const [lvl, size] of Object.entries(LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, size === 512 ? out : P.down(out, 512, size, true));
+        for (const [lvl, size] of Object.entries(ICON_LEVELS)) L.writePng(path.join(Q, lvl, rel), size, size, P.down(out, 512, size, true));
     }
 }
 
